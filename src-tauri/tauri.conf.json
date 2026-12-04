@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CC Switch",
+  "productName": "MUXUE Switch",
   "version": "4.0.47",
-  "identifier": "com.ccswitch.desktop",
+  "identifier": "com.muxue.switch",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
@@ -62,10 +62,9 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM4MDI4QzlBNTczOTI4RTMKUldUaktEbFhtb3dDeUM5US9kT0FmdGR5Ti9vQzcwa2dTMlpibDVDUmQ2M0VGTzVOWnd0SGpFVlEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwMDFFMTkwOTQ5OEJGMDQKUldRRXY1aVVrT0VCa1BzNVZPWkRDOXBjenBnR2FhSWZYempPV3FyaG1raXBiMVZuYzl1Z1p6QzIK",
       "endpoints": [
-        "https://dl.ccswitch.io/latest.json",
-        "https://github.com/farion1231/cc-switch/releases/latest/download/latest.json"
+        "https://github.com/dugongzi/muxue_switch/releases/latest/download/latest.json"
       ]
     }
   }

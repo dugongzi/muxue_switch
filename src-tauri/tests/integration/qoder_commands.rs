@@ -1,4 +1,4 @@
-use cc_switch_lib::{
+use muxue_switch_lib::{
     qoder_config::QoderEdition, update_settings, AppSettings, AppType, McpServer, McpService,
     Prompt, PromptService, Provider, ProviderService,
 };
@@ -182,7 +182,7 @@ fn qoder_usage_metadata_stays_out_of_native_credentials() {
     }
     let before = fs::read(homes.settings("cn")).unwrap();
     let script = serde_json::from_value(json!({"enabled":true,"language":"javascript","code":"({request:{url:'{{baseUrl}}/usage',method:'GET',headers:{Authorization:'Bearer {{apiKey}}'}},extractor:function(r){return r}})","autoQueryInterval":15})).unwrap();
-    let models = cc_switch_lib::qoder_models::save_usage_script(
+    let models = muxue_switch_lib::qoder_models::save_usage_script(
         &state.db,
         QoderEdition::Cn,
         "native",
@@ -269,7 +269,7 @@ fn qoder_usage_metadata_stays_out_of_native_credentials() {
 
 #[test]
 fn qoder_skills_follow_the_selected_edition_and_preserve_native_skills() {
-    use cc_switch_lib::SkillService;
+    use muxue_switch_lib::SkillService;
     let _guard = test_mutex().lock().unwrap();
     reset_test_fs();
     let homes = QoderHomes::new();
@@ -335,7 +335,7 @@ fn qoder_skills_follow_the_selected_edition_and_preserve_native_skills() {
 
 #[test]
 fn qoder_model_management_configures_each_edition_and_leaves_privacy_alone() {
-    use cc_switch_lib::qoder_models;
+    use muxue_switch_lib::qoder_models;
     let _guard = test_mutex().lock().unwrap();
     reset_test_fs();
     let homes = QoderHomes::new();

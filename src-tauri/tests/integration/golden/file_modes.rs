@@ -11,7 +11,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use cc_switch_lib::{AppType, ProviderService};
+use muxue_switch_lib::{AppType, ProviderService};
 
 use crate::golden::util::{
     assert_golden, home, official, provider, seed_providers, write_home_file,
@@ -47,7 +47,7 @@ fn collect(home: &Path, path: &Path, lines: &mut Vec<String>) {
     lines.push(format!("{rel} {:o}", meta.permissions().mode() & 0o777));
 }
 
-fn seed_all_providers(state: &cc_switch_lib::AppState) {
+fn seed_all_providers(state: &muxue_switch_lib::AppState) {
     seed_providers(
         state,
         &AppType::Claude,
@@ -119,7 +119,7 @@ fn seed_all_providers(state: &cc_switch_lib::AppState) {
 }
 
 /// 官方 Codex（带 Key，auth.json 由它整份写入），再把四个应用都切到第三方。
-fn switch_everything(state: &cc_switch_lib::AppState) -> (String, String) {
+fn switch_everything(state: &muxue_switch_lib::AppState) -> (String, String) {
     ProviderService::switch(state, AppType::Codex, "codex-official").expect("codex official");
     let after_official = inventory();
     for app in [
