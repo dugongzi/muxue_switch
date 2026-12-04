@@ -268,8 +268,8 @@ fn encode_bare(credential: &Value) -> Result<String, AppError> {
     allow(dead_code)
 )]
 pub struct SystemKeychain {
-    service: &'static str,
-    account: &'static str,
+    pub(crate) service: &'static str,
+    pub(crate) account: &'static str,
 }
 
 impl SystemKeychain {
@@ -278,6 +278,14 @@ impl SystemKeychain {
         Self {
             service: "gemini",
             account: "antigravity",
+        }
+    }
+
+    /// 沐雪面板登录令牌，与 agy 登录条目隔离。
+    pub fn muxue() -> Self {
+        Self {
+            service: "cc-switch",
+            account: "muxue-panel-token",
         }
     }
 

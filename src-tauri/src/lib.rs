@@ -1572,6 +1572,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::muxue_login_profile,
+            commands::muxue_login_status,
+            commands::muxue_login_clear,
+            commands::muxue_login_open,
             commands::get_providers,
             commands::get_unreadable_providers,
             commands::get_current_provider,

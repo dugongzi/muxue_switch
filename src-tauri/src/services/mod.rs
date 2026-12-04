@@ -18,6 +18,7 @@ pub mod kimi_oauth;
 pub mod mcp;
 pub mod mcp_connectivity;
 pub mod model_fetch;
+pub mod muxue_login;
 pub mod model_pricing;
 pub mod omo;
 pub mod pi_prompt_files;

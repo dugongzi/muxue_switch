@@ -12,13 +12,16 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { invoke } from "@tauri-apps/api/core";
 import { QoderPanel } from "@/components/providers/QoderPanel";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronDown,
   ExternalLink,
   KeyRound,
+  LogOut,
   MoreHorizontal,
   Plus,
   Search,
+  Wallet,
 } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Provider, VisibleApps } from "@/types";
@@ -226,6 +229,63 @@ interface SyncStatusUpdatedPayload {
 }
 
 type OpenClawConfigTab = "env" | "tools" | "agents";
+
+type MuxueProfile = {
+  username: string | null;
+  userId: string | number | null;
+  email: string | null;
+  balance: number | null;
+  concurrency: number | null;
+  createdAt: string | null;
+};
+const muxueProfileKey = ["muxue", "profile"] as const;
+
+function MuxueAccountMenu() {
+  const queryClient = useQueryClient();
+  const { data: profile, isPending, isError, refetch } = useQuery({
+    queryKey: muxueProfileKey,
+    queryFn: () => invoke<MuxueProfile | null>("muxue_login_profile"),
+    retry: false,
+  });
+  useTauriEvent("muxue-login-changed", () => { void refetch(); });
+  useTauriEvent("muxue-login-error", () => { toast.error("登录凭据保存失败，请重试"); });
+  const logout = async () => {
+    try {
+      await invoke("muxue_login_clear");
+      await queryClient.cancelQueries({ queryKey: muxueProfileKey });
+      queryClient.setQueryData(muxueProfileKey, null);
+    } catch (error) { toast.error(String(error)); }
+  };
+  if (isPending) return <span className="text-xs text-fg-3">读取账号中…</span>;
+  if (isError && !profile) return <Button variant="outline" size="sm" onClick={() => void refetch()}>重试获取资料</Button>;
+  if (!profile) return <Button size="sm" onClick={() => void invoke("muxue_login_open").catch(e => toast.error(String(e)))}>登录沐雪</Button>;
+  const name = profile.email || "";
+  const date = profile.createdAt ? new Date(profile.createdAt) : null;
+  return (
+    <>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300" aria-label="账户余额">
+        <Wallet size={15} aria-hidden="true" />{profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
+      </span>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="gap-2" aria-label={`打开${name}的账号菜单`}>
+            <span className="max-w-28 truncate">{name}</span><ChevronDown size={14} />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          <div className="px-3 py-2"><p className="truncate font-semibold">{name}</p><p className="truncate text-xs text-fg-3">{profile.email || "未提供邮箱"}</p></div>
+          <DropdownMenuSeparator />
+          <dl className="space-y-2 px-3 py-2 text-sm">
+            <div className="flex justify-between"><dt className="text-fg-3">并发上限</dt><dd>{profile.concurrency ?? "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-fg-3">注册时间</dt><dd>{date && Number.isFinite(date.getTime()) ? date.toLocaleDateString("zh-CN") : "—"}</dd></div>
+          </dl>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="text-destructive" onSelect={() => void logout()}><LogOut size={15} />退出登录</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
 
 const getInitialApp = (): AppId => {
   const saved = localStorage.getItem(APP_STORAGE_KEY) as AppId | null;
@@ -1834,7 +1894,7 @@ function App() {
       case "muxueLogin":
         return (
           <>
-            <AppPageHeader title="MUXUEAI 登录" />
+            <AppPageHeader title="MUXUEAI" actions={<MuxueAccountMenu />} />
             <div id="main-content" className="min-h-0 flex-1" />
           </>
         );
