@@ -1853,7 +1853,7 @@ fn top_level_order_is_open_apps_lightweight_website_quit() {
             "---",
             "轻量模式",
             "---",
-            "打开官方网站",
+            "打开项目仓库",
             "退出 MUXUE Switch",
         ]
     );
