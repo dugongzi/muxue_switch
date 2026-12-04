@@ -1,4 +1,4 @@
-# Antigravity CLI（agy）接入 CC Switch
+# Antigravity CLI（agy）接入 MUXUE Switch
 
 ## 范围与现状
 
@@ -53,7 +53,7 @@ agy（CLI 和 Antigravity 桌面版）启动时读 `~/.gemini/config/config.json
 「打开终端」：
 
 - **官方卡**在用户自己的 `~/.gemini` 下执行 `agy --model=<显示名>`。现在启用的是第三方卡时直接拒绝（网关会盖过登录），提示先切到这张官方卡。
-- **第三方卡**用私有目录 `~/.cc-switch/agy/<供应商 ID>/`，以 `agy --gemini_dir=<私有目录>` 启动：私有目录下的 `config/` 是真目录，`~/.gemini/config` 里除 `config.json` 外的每一项都链回去（目录用符号链接，Windows 失败时用目录联接；文件用符号链接或硬链接），MCP、Skills、插件照常共享；`config/config.json` 是共享那份加上这张卡的网关（权限 `0600`）。所以这个终端固定用这张卡，之后在 CCS 里切换不影响它。
+- **第三方卡**用私有目录 `~/.muxue-switch/agy/<供应商 ID>/`，以 `agy --gemini_dir=<私有目录>` 启动：私有目录下的 `config/` 是真目录，`~/.gemini/config` 里除 `config.json` 外的每一项都链回去（目录用符号链接，Windows 失败时用目录联接；文件用符号链接或硬链接），MCP、Skills、插件照常共享；`config/config.json` 是共享那份加上这张卡的网关（权限 `0600`）。所以这个终端固定用这张卡，之后在 CCS 里切换不影响它。
 - agy 的 `AGY_LLM_GATEWAY_*` 环境变量逐字段压过文件、请求头还会合并，启动脚本把 `AGY_LLM_GATEWAY_URL` / `_API_KEY` / `_WIRE_PROTOCOL` / `_MODELS` / `_HEADERS` / `_CA_CERT` 连同旧版用的 `GEMINI_API_KEY`、`GOOGLE_GEMINI_BASE_URL` 一起清掉，免得用户 rc 里 export 的值漏进来。Key 不出现在命令行参数里。
 - 私有目录里的 `antigravity-cli/settings.json` 去掉旧版写的 `modelProvider` 和 `model`。会话也存在私有目录里，删除供应商不会删掉它。
 - **不改 shell 启动文件，也不装包装脚本。** #8268 的测试版装过 `~/.gemini/antigravity-cli/bin/agy` 包装脚本、`env` 文件和 shell PATH 片段，新版启动时会清理带 CCS 标记的部分，没有标记的同名文件和用户的其他内容原样保留。

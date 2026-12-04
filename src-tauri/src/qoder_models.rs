@@ -117,7 +117,7 @@ pub(crate) fn with_metadata(
     Ok(models)
 }
 
-/// Credentials always come from the native file. CC Switch stores only its
+/// Credentials always come from the native file. MUXUE Switch stores only its
 /// usage-query metadata in the database, without duplicating Qoder settings.
 pub(crate) fn usage_provider(
     db: &Database,

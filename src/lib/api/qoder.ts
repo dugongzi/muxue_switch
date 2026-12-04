@@ -86,7 +86,7 @@ export const qoderApi = {
     invoke<void>("cancel_qoder_login", { flowId }),
   useAccount: (accountId: string) =>
     invoke<QoderAuthStatus>("use_qoder_account", { accountId }),
-  /** 只从 CC Switch 的账号列表里删掉，不会在 Qoder 里登出 */
+  /** 只从 MUXUE Switch 的账号列表里删掉，不会在 Qoder 里登出 */
   deleteAccount: (accountId: string) =>
     invoke<QoderAuthStatus>("delete_qoder_account", { accountId }),
   saveUsageScript: (id: string, script: UsageScript) =>

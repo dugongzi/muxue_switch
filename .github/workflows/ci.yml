@@ -464,7 +464,7 @@ jobs:
         run: cargo check --manifest-path src-tauri/Cargo.toml --all-targets
 
       # macOS runner 仅 3 vCPU / 7 GB RAM；先单独编 --lib 测试二进制再跑全量，
-      # 避免 cc_switch_lib (rlib) 与 cc_switch_lib (--test) 两个 ~400k LOC rustc 进程并发争抢内存触发 swap，
+      # 避免 muxue_switch_lib (rlib) 与 muxue_switch_lib (--test) 两个 ~400k LOC rustc 进程并发争抢内存触发 swap，
       # 同时在冷缓存时仍保留外部依赖的并发编译能力。
       - name: Prebuild lib tests on macOS (avoid 7 GB RAM swap)
         if: runner.os == 'macOS' && steps.scope.outputs.run_tests == 'true'
@@ -476,7 +476,7 @@ jobs:
         if: steps.scope.outputs.run_tests == 'true'
         run: cargo nextest run --manifest-path src-tauri/Cargo.toml --profile ci
 
-      # WSL2 契约测试并入 Windows backend，直接复用 nextest 刚编好的 cc_switch_lib 测试二进制，
+      # WSL2 契约测试并入 Windows backend，直接复用 nextest 刚编好的 muxue_switch_lib 测试二进制，
       # PR 命中 wsl 路径或 full-ci/test:windows 标签时触发，push/定时/手动必跑。
       - name: Setup WSL2
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
@@ -487,7 +487,7 @@ jobs:
           additional-packages: python3
 
       # 使用 /var/tmp 而非 /tmp（与 wsl2-nightly.yml 对齐，避免 distro 重启清空 /tmp）。
-      # 直接定位 nextest 已编好的 cc_switch_lib-*.exe，不再调用 cargo test --lib --no-run，
+      # 直接定位 nextest 已编好的 muxue_switch_lib-*.exe，不再调用 cargo test --lib --no-run，
       # 避免 tauri::generate_context! 共享 OUT_DIR 时间戳触发无谓重编与 UNC TEMP 下的 LNK1327。
       - name: Prepare WSL2-backed test environment & locate test binary
         if: runner.os == 'Windows' && needs.changes.outputs.wsl == 'true'
@@ -506,10 +506,10 @@ jobs:
               throw "WSL2-backed test path is unavailable: $path"
             }
           }
-          $bins = @(Get-ChildItem -LiteralPath "src-tauri/target/debug/deps" -Filter "cc_switch_lib-*.exe" -File)
+          $bins = @(Get-ChildItem -LiteralPath "src-tauri/target/debug/deps" -Filter "muxue_switch_lib-*.exe" -File)
           if (@($bins).Count -ne 1) {
             $found = if (@($bins).Count -eq 0) { "(none)" } else { ($bins | ForEach-Object { $_.FullName }) -join ", " }
-            throw "Expected exactly 1 cc_switch_lib-*.exe test binary in src-tauri/target/debug/deps, found $(@($bins).Count): $found"
+            throw "Expected exactly 1 muxue_switch_lib-*.exe test binary in src-tauri/target/debug/deps, found $(@($bins).Count): $found"
           }
           $testBinary = $bins[0].FullName
           "CC_SWITCH_TEST_EXE=$testBinary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append

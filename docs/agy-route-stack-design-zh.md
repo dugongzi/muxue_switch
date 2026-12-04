@@ -13,9 +13,9 @@ agy 自己只讲两种上游协议（genai、OpenAI Chat），代理里这两条
 | 客户端讲的协议 | 固定一种（Messages / Responses） | 固定 Messages | **两种二选一**，写在 `gateway.wireProtocol`，整个网关一种 |
 | 代理要不要转格式 | 按上游 `apiFormat` 转 | 同 Claude | **不转**：只路由给同协议的上游 |
 | 什么时候读配置 | 每次启动 | 只在启动时 | CLI 每次启动；**桌面版只在启动时** |
-| 官方登录能不能走路由 | Codex 能（带自己的登录） | 不能 | **不能**：按用户协议，官方订阅不能加入路由和聚合；agy 的官方登录也走 Google 内部接口，CC Switch 不冒充客户端（红线） |
+| 官方登录能不能走路由 | Codex 能（带自己的登录） | 不能 | **不能**：按用户协议，官方订阅不能加入路由和聚合；agy 的官方登录也走 Google 内部接口，MUXUE Switch 不冒充客户端（红线） |
 | 运行中改推理强度 | 能 | 能 | **不能**：网关模型 `/effort` 一律报不可调；路由下改用推理强度变体（见下） |
-| 退出 CC Switch | 分离 | 不分离 | **分离**（理由见下） |
+| 退出 MUXUE Switch | 分离 | 不分离 | **分离**（理由见下） |
 
 ## 路由模式
 
@@ -84,9 +84,9 @@ agy 自己只讲两种上游协议（genai、OpenAI Chat），代理里这两条
 - “打开终端”不受模式影响：Key 卡照旧用私有目录 + `--gemini_dir` 钉死这张卡直连，官方卡在网关在用时（现在路由模式下网关恒在用）照旧拒绝。
 - 托盘：路由模式下点卡片改的是 `proxy_route`，和 Claude Code 一致。
 
-### 退出 CC Switch 时分离
+### 退出 MUXUE Switch 时分离
 
-Claude Desktop 不分离，是因为它只在启动时读、分离写回的直连配置它也看不到。agy 不一样：CLI 每次启动都读。CC Switch 退出后：
+Claude Desktop 不分离，是因为它只在启动时读、分离写回的直连配置它也看不到。agy 不一样：CLI 每次启动都读。MUXUE Switch 退出后：
 
 - 分离：之后启动的 CLI 走直连，能用；正在跑的桌面版本来就会断（代理没了），重启后走直连。
 - 不分离：CLI 和桌面版都连不上。
@@ -159,7 +159,7 @@ agy 一个网关只有一种 `wireProtocol`，所以：
 
 上次的结论：直连下没法锁，agy 不解析 id 后缀，网关模型运行中也不能调。经过代理就可以：
 
-- 模型选项里加“推理强度”档位，选了就发布成变体，比如 `gemini-4-argon@high`（聚合下是 `ccs-packy--gemini-4-argon@high`），显示名 `Gemini 4 Argon (High)`。`@` 段是 CC Switch 保留的，不会和中转自己认的 `-high` 后缀真名冲突；也不用 `:`，genai 路径里 `:` 后面是方法名。
+- 模型选项里加“推理强度”档位，选了就发布成变体，比如 `gemini-4-argon@high`（聚合下是 `ccs-packy--gemini-4-argon@high`），显示名 `Gemini 4 Argon (High)`。`@` 段是 MUXUE Switch 保留的，不会和中转自己认的 `-high` 后缀真名冲突；也不用 `:`，genai 路径里 `:` 后面是方法名。
 - 代理收到带 `@<档位>` 的模型：去掉标记得到上游模型名，再按协议**覆盖**强度：
   - openai：`reasoning_effort = <档位>`。DeepSeek 实测认 low / medium / high / xhigh / max，所以变体可以用到 xhigh、max（agy 的 `--effort` 只能到 high）。
   - genai：`generationConfig.thinkingConfig.thinkingLevel = LOW|MEDIUM|HIGH`，同时删掉 agy 默认带的 `thinkingBudget`。实测 agy 对 gemini 默认发 `thinkingBudget: 4000`，模型标了思考时发 `1024`。两个字段同时发，PackyCode 直接回 400（“only set one of thinking budget and thinking level”），所以删掉 budget 是必须的。genai 不给 xhigh / max。
@@ -187,13 +187,13 @@ CLI 用沙箱（`--gemini_dir` 指向只拷贝不链接的目录，加假 `open`
 
 另外看到的：两种协议都带一个 `X-Goog-Ext-525006001-Bin` 请求头（内容是 `antigravity.cli_gateway.env_prod.tier_paid`），代理照常转发，不要剥。
 
-## 真机实测（2026-11-30，真 Key，debug 版 CC Switch）
+## 真机实测（2026-11-30，真 Key，debug 版 MUXUE Switch）
 
 真实 `~/.gemini`（事先备份、测完逐字节还原），CLI 和桌面版都留下了真实会话。
 
-- **openai 聚合**：DeepSeek 默认，Kimi（`kimi-k3`）、OpenCode Go（`glm-5.3`）做成员。CLI 同一会话四轮依次换 DeepSeek Flash → Kimi → GLM → DeepSeek V4 Pro，桌面版一个对话里换 Kimi → GLM（带工具调用）→ DeepSeek Flash，历史都接得上，每轮发到对的上游、`model` 去掉前缀。OpenCode Go 直连缺 `x-opencode-session` 会回 400，经代理由转发层补上。桌面版开着时移除成员，再选它报「已从 CC Switch 移除」，不回落；桌面版界面只显示通用错误，原文在 debug info 里。用量：成员按 `ccs-` id 记在各自名下，默认那家的几行记在 `_agy_session`（见「用量」）。
-- **思考档位确实生效（只看中转认不认）**：同一道推理题直连两家中转比 `thoughtsTokenCount`。PackyCode `gemini-4-argon`：LOW 0、MEDIUM 81、HIGH 729～784、`thinkingBudget: 4000` 106。rc 不理会：`gemini-4-hydrogen` 三档都在 450～500，3.x 系列一律 0。经 CC Switch（PackyCode 默认、rc 成员）CLI 两轮：`@low` 0 / 0，不带变体 0 / 155，`@high` 885 / 561。桌面版新对话选 Low 输出 15、High 1074；同一对话从 High 切 Low（会话记录里这一步是 `gemini-4-argon@low`）输出 263，带着上一轮的思考历史，LOW 不保证不想。
-- **桌面版的强度分组**：显示名同为 `<主干> (<档位>)`、档位是 Low / Medium / High / XHigh / Max（不分大小写，XHigh 显示成 Extra）的模型收成一行，档位进「Thinking effort」子菜单，同一主干至少两个才收。不认 Default、Auto、Extra High、Very High、Minimal、None；不带档位的原模型单独一行。agy 自己给认得的模型起名（查内置表，不是规则：`gemini-4-argon` → `Gemini 4 Argon (Medium)`，`gemini-3.5-flash` → `Gemini 3.5 Flash`，其余原样），CC Switch 猜不到，所以变体主干取原显示名去掉档位：原模型显示名写成 `Gemini 4 Argon (Medium)` 时三档合成一行，不写时原模型单独一行。所以 2026-11-30 起选了档位的模型路由时只发变体：原模型在桌面版里多占一行，而网关模型在 agy 里本来调不了强度，它只代表「用上游默认」；代理仍接受不带档位的原模型请求。
+- **openai 聚合**：DeepSeek 默认，Kimi（`kimi-k3`）、OpenCode Go（`glm-5.3`）做成员。CLI 同一会话四轮依次换 DeepSeek Flash → Kimi → GLM → DeepSeek V4 Pro，桌面版一个对话里换 Kimi → GLM（带工具调用）→ DeepSeek Flash，历史都接得上，每轮发到对的上游、`model` 去掉前缀。OpenCode Go 直连缺 `x-opencode-session` 会回 400，经代理由转发层补上。桌面版开着时移除成员，再选它报「已从 MUXUE Switch 移除」，不回落；桌面版界面只显示通用错误，原文在 debug info 里。用量：成员按 `ccs-` id 记在各自名下，默认那家的几行记在 `_agy_session`（见「用量」）。
+- **思考档位确实生效（只看中转认不认）**：同一道推理题直连两家中转比 `thoughtsTokenCount`。PackyCode `gemini-4-argon`：LOW 0、MEDIUM 81、HIGH 729～784、`thinkingBudget: 4000` 106。rc 不理会：`gemini-4-hydrogen` 三档都在 450～500，3.x 系列一律 0。经 MUXUE Switch（PackyCode 默认、rc 成员）CLI 两轮：`@low` 0 / 0，不带变体 0 / 155，`@high` 885 / 561。桌面版新对话选 Low 输出 15、High 1074；同一对话从 High 切 Low（会话记录里这一步是 `gemini-4-argon@low`）输出 263，带着上一轮的思考历史，LOW 不保证不想。
+- **桌面版的强度分组**：显示名同为 `<主干> (<档位>)`、档位是 Low / Medium / High / XHigh / Max（不分大小写，XHigh 显示成 Extra）的模型收成一行，档位进「Thinking effort」子菜单，同一主干至少两个才收。不认 Default、Auto、Extra High、Very High、Minimal、None；不带档位的原模型单独一行。agy 自己给认得的模型起名（查内置表，不是规则：`gemini-4-argon` → `Gemini 4 Argon (Medium)`，`gemini-3.5-flash` → `Gemini 3.5 Flash`，其余原样），MUXUE Switch 猜不到，所以变体主干取原显示名去掉档位：原模型显示名写成 `Gemini 4 Argon (Medium)` 时三档合成一行，不写时原模型单独一行。所以 2026-11-30 起选了档位的模型路由时只发变体：原模型在桌面版里多占一行，而网关模型在 agy 里本来调不了强度，它只代表「用上游默认」；代理仍接受不带档位的原模型请求。
 - **用量的 `request_model`**：路由那家的 genai 变体请求原先记去掉标记的名字，看不出选了哪档，代理行又会替换会话导入那行（导入留着标记），已改成记客户端选的（`gemini-4-argon@high`），和聚合成员、会话导入一致。
 - 看到但没改的：PackyCode 偶尔一分钟不回数据，agy 约 64 秒重试一次，放弃的那次没有用量；桌面版生成标题的请求没有 `labels`，按设计不记、导入里也没有。
 
@@ -211,7 +211,7 @@ CLI 用沙箱（`--gemini_dir` 指向只拷贝不链接的目录，加假 `open`
 ## 要拍板的
 
 - 跨协议转换：不做（2026-11-30 定），聚合只收同协议。路由和聚合主要是给第三方 Gemini 模型锁思考档位用，聚合混用第三方模型的人少。
-- 退出 CC Switch 时分离：建议分离。
+- 退出 MUXUE Switch 时分离：建议分离。
 - 强度变体的标记字符用 `@`（实测 agy 原样发出）。
 - 带 `caCertPath` 的卡第一版只能直连。
 - openai 路由的成功请求：代理不记，只靠会话导入（不做时间线）。代价是这部分用量看不出是哪家供应商。

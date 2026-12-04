@@ -46,7 +46,7 @@ pub const PROXY_PREFIX: &str = "/agy";
 pub const EFFORT_LEVELS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 const GENAI_EFFORT_LEVELS: [&str; 3] = ["low", "medium", "high"];
 
-/// 变体模型 ID 里档位前的分隔符：`<模型>@<档位>`。`@` 段是 CC Switch 保留的，不会和中转
+/// 变体模型 ID 里档位前的分隔符：`<模型>@<档位>`。`@` 段是 MUXUE Switch 保留的，不会和中转
 /// 自己认的 `-high` 后缀真名冲突；genai 路径里 `:` 后面是方法名，所以不用 `:`。
 pub const EFFORT_MARKER: char = '@';
 
@@ -368,7 +368,7 @@ pub fn split_effort_label(name: &str) -> (&str, &str) {
     }
 }
 
-/// 拆开变体模型 ID：`deepseek-v4@high` → (`deepseek-v4`, `high`)。不是 CC Switch 档位的
+/// 拆开变体模型 ID：`deepseek-v4@high` → (`deepseek-v4`, `high`)。不是 MUXUE Switch 档位的
 /// `@` 段原样保留，比如 Vertex 的 `claude-sonnet-4@20250514`。
 pub fn split_effort_marker(model: &str) -> Option<(&str, &'static str)> {
     let (base, level) = model.rsplit_once(EFFORT_MARKER)?;

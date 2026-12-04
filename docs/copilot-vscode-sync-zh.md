@@ -5,7 +5,7 @@
 供应商在 Copilot CLI 页面添加和编辑，已添加到 CLI 原生配置的模型会参与同步。
 
 - 开启时自动识别 VS Code Stable / Insiders 的默认和命名 Profile，并同步到全部检测到的配置。继承默认模型配置的 Profile 共用一个目标文件，重新开启时刷新同步目标。
-- 开启联动立即同步，在 CC Switch 中添加、编辑、移除 CLI 供应商时继续同步。在其他程序中编辑 CLI 配置后，可重新开启开关触发同步。
+- 开启联动立即同步，在 MUXUE Switch 中添加、编辑、移除 CLI 供应商时继续同步。在其他程序中编辑 CLI 配置后，可重新开启开关触发同步。
 - 常规同步会跳过已删除的 Profile，继续更新其他目标。所有目标都失效时，关闭并重新开启联动可重新识别目标。
 - VS Code 使用 Custom Endpoint 配置格式，本功能把 CLI 的 `providers.json` 转换写入所选的 `chatLanguageModels.json`。
 - 联动内容为供应商、模型和请求所需的凭据。
@@ -17,7 +17,7 @@
 目标只更新带 `ccSwitchCopilotCli` 标记的 Custom Endpoint 分组，保留其他分组及 JSONC 注释。
 API Key、Bearer Token 和请求头会随配置写入目标文件，Unix 下写入权限为 `0600`。
 模型使用明确的鉴权请求头传递凭据。OpenAI 使用 `Authorization` Bearer，Azure 使用 `api-key`，这两种协议的 `bearerToken` 优先于 `apiKey`。Anthropic 同时保留 `x-api-key` 和 `Authorization` Bearer，自定义请求头按名称覆盖对应项。
-第一次修改已有目标时，在旁边保存 `.cc-switch-copilot-cli.bak` 原始备份。
+第一次修改已有目标时，在旁边保存 `.muxue-switch-copilot-cli.bak` 原始备份。
 
 关闭联动会清理本功能写入的分组，保留其他配置和后续的手工修改。
 CLI 原生配置和数据库先完成保存，再尝试自动联动。VS Code 同步失败时，CLI 的保存结果继续生效，提示中显示原因并提供「重试」。
