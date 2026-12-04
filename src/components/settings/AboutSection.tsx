@@ -361,6 +361,19 @@ export function AboutSection({
           type="button"
           variant="neutral"
           size="compact"
+          onClick={() => {
+            void settingsApi.openExternal(
+              "https://github.com/farion1231/cc-switch",
+            );
+          }}
+        >
+          <Github className="h-3.5 w-3.5" />
+          CC Switch · GitHub
+        </Button>
+        <Button
+          type="button"
+          variant="neutral"
+          size="compact"
           onClick={handleOpenReleaseNotes}
         >
           <ExternalLink className="h-3.5 w-3.5" />

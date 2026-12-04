@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MUXUE Switch</title>
+  <desc id="desc">六片折转的冰晶从薄荷青过渡到湖蓝、靛紫，右上方点缀一片杏橙。</desc>
+  <defs>
+    <path id="blade" d="M54 13 Q54 9 58 8 L71 6 Q75 6 75 10 L75 34 L93 23 Q97 21 99 25 L102 32 Q104 35 100 38 L71 55 L55 46 Z"/>
+    <linearGradient id="apricot" x2=".6" y2="1"><stop stop-color="#ffcc83"/><stop offset="1" stop-color="#ee865d"/></linearGradient>
+    <linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#a1ddf1"/><stop offset="1" stop-color="#64b4de"/></linearGradient>
+    <linearGradient id="iris" x2=".6" y2="1"><stop stop-color="#9990e9"/><stop offset="1" stop-color="#726ac1"/></linearGradient>
+    <linearGradient id="lake" x2=".6" y2="1"><stop stop-color="#628acc"/><stop offset="1" stop-color="#3c79ab"/></linearGradient>
+    <linearGradient id="teal" x2=".6" y2="1"><stop stop-color="#4baaa7"/><stop offset="1" stop-color="#288887"/></linearGradient>
+    <linearGradient id="mint" x2=".6" y2="1"><stop stop-color="#99e1c6"/><stop offset="1" stop-color="#64bda6"/></linearGradient>
+  </defs>
+  <g transform="rotate(10 64 64)">
+    <use xlink:href="#blade" fill="url(#apricot)"/>
+    <use xlink:href="#blade" transform="rotate(60 64 64)" fill="url(#ice)"/>
+    <use xlink:href="#blade" transform="rotate(120 64 64)" fill="url(#iris)"/>
+    <use xlink:href="#blade" transform="rotate(180 64 64)" fill="url(#lake)"/>
+    <use xlink:href="#blade" transform="rotate(240 64 64)" fill="url(#teal)"/>
+    <use xlink:href="#blade" transform="rotate(300 64 64)" fill="url(#mint)"/>
+  </g>
+</svg>

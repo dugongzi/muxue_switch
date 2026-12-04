@@ -1,6 +1,10 @@
 fn main() {
     tauri_build::build();
 
+    // 图标是编译期嵌进二进制的（exe / 窗口 / 托盘都用它），默认不参与增量编译。
+    // 声明依赖，改图标后重新构建才会重新嵌入，否则会一直用旧图标。
+    println!("cargo:rerun-if-changed=icons");
+
     // Windows: Embed Common Controls v6 manifest for test binaries
     //
     // When running `cargo test`, the generated test executables don't include
