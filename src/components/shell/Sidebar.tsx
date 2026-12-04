@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   BookOpen,
   ChartColumn,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   Database,
@@ -42,6 +43,11 @@ import {
   type SidebarTodayItem,
 } from "@/components/usage/format";
 import { useSidebarStatus, type AppNavStatus } from "@/hooks/useSidebarStatus";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { HoverTip } from "@/components/ui/hover-tip";
 import { DRAG_REGION_ATTR, DRAG_REGION_STYLE, isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
@@ -70,9 +76,7 @@ type DirectoryProps = SidebarProps & { collapsed: boolean };
 
 /**
  * 主导航（v7）：顶条 44 → 应用列表（唯一滚动的区域）→ 全局 6 项（贴底）→ 底栏「应用 · 设置」。
- * 进入设置后整条侧栏换成设置目录。收起时按界面密度收成紧凑 / 舒适图标轨（见 useSidebarCollapsed）；
- * 展开 / 收起时宽度一步到位，边缘的滑动由盖板的 transform 动画画出（见 useSidebarCollapsed），文字不换行、被裁掉而不是挤成两行。
- * 收起时各行只剩图标，名字由 HoverTip 从右侧报；展开时文字可见，不再挂提示。
+ * 横向收起时保留图标导航；应用列表独立上下折叠。进入设置后侧栏换成设置目录。
  */
 export function Sidebar(props: SidebarProps) {
   const { t } = useTranslation();
@@ -123,6 +127,7 @@ function SidebarTopBar({
         type="button"
         onClick={onToggle}
         aria-label={label}
+        aria-expanded={!collapsed}
         style={NO_DRAG}
         className="flex h-7 w-7 items-center justify-center rounded-control text-fg-2 transition-[background-color,color,scale] hover:bg-subtle hover:text-fg-1 active:scale-[0.96]"
       >
@@ -300,31 +305,42 @@ function MainDirectory({
 
   return (
     <>
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2 pt-0.5",
-          // 图标轨只有 72 宽，放不下滚动条
-          collapsed && "no-scrollbar",
-        )}
-      >
-        <div
-          role="group"
+      <Collapsible defaultOpen className="flex min-h-0 flex-1 flex-col">
+        <CollapsibleTrigger
           aria-label={t("nav.appsGroup")}
-          data-tour="apps"
-          className="flex shrink-0 flex-col"
+          className={cn(
+            "group mx-2 mb-1 flex h-nav-row shrink-0 items-center rounded-control px-2 text-start font-medium text-fg-2 hover:bg-subtle hover:text-fg-1",
+            collapsed ? "justify-center" : "justify-between",
+          )}
         >
-          {apps.map((app) => (
-            <AppNavItem
-              key={app}
-              app={app}
-              collapsed={collapsed}
-              selected={onAppPage && activeApp === app}
-              status={appStatus(app)}
-              onSelect={() => onSelectApp(app)}
-            />
-          ))}
+          {!collapsed && t("nav.appsGroup")}
+          <ChevronDown
+            aria-hidden="true"
+            className="h-4 w-4 motion-safe:transition-transform group-data-[state=open]:rotate-180"
+          />
+        </CollapsibleTrigger>
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <CollapsibleContent className="h-full overflow-y-auto overflow-x-hidden pb-2 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-top-full motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:slide-out-to-top-full">
+            <div
+              role="group"
+              aria-label={t("nav.appsGroup")}
+              data-tour="apps"
+              className="flex flex-col"
+            >
+              {apps.map((app) => (
+                <AppNavItem
+                  key={app}
+                  app={app}
+                  collapsed={collapsed}
+                  selected={onAppPage && activeApp === app}
+                  status={appStatus(app)}
+                  onSelect={() => onSelectApp(app)}
+                />
+              ))}
+            </div>
+          </CollapsibleContent>
         </div>
-      </div>
+      </Collapsible>
 
       <div
         className={cn(

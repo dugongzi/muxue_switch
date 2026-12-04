@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/shell/Sidebar";
 import {
@@ -105,9 +105,9 @@ describe("collapsed sidebar width across densities", () => {
     const nav = screen.getByRole("navigation", { name: "nav.mainLabel" });
     expect(nav).toHaveStyle({ width: "52px" });
 
-    const appButton = screen.getByRole("button", { name: "Claude Code" });
-    expect(appButton).toHaveClass("w-rail-item");
-    expect(appButton).not.toHaveClass("w-12");
+    expect(within(nav).getByRole("button", { name: "Claude Code" })).toHaveClass(
+      "w-rail-item",
+    );
 
     act(() => {
       setDensity("comfortable");
@@ -118,5 +118,42 @@ describe("collapsed sidebar width across densities", () => {
       setDensity("compact");
     });
     expect(nav).toHaveStyle({ width: "52px" });
+  });
+
+  it("在左栏内上下折叠应用列表，保留栏宽和底部入口", () => {
+    localStorage.setItem("cc-switch-sidebar-collapsed", "false");
+    renderSidebar();
+    const nav = screen.getByRole("navigation", { name: "nav.mainLabel" });
+    const trigger = screen.getByRole("button", { name: "nav.appsGroup" });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Claude Code" })).toBeNull();
+    expect(screen.getByRole("button", { name: "nav.settings" })).toBeVisible();
+    expect(nav).toHaveStyle({ width: `${SIDEBAR_EXPANDED_WIDTH}px` });
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Claude Code" })).toBeVisible();
+  });
+
+  it("横向收起保留应用图标，纵向收纳仍可独立切换", () => {
+    renderSidebar();
+    const toggle = screen.getByRole("button", { name: "nav.expandSidebar" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Claude Code" })).toBeVisible();
+    const close = screen.getByRole("button", { name: "nav.collapseSidebar" });
+    expect(close).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(close);
+    expect(screen.getByRole("button", { name: "Claude Code" })).toHaveClass(
+      "w-rail-item",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "nav.appsGroup" }));
+    expect(screen.queryByRole("button", { name: "Claude Code" })).toBeNull();
+    expect(screen.getByRole("button", { name: "MCP" })).toBeVisible();
   });
 });
