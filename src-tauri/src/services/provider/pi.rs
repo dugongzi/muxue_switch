@@ -126,10 +126,17 @@ pub(super) fn update(
         ));
     }
 
-    state
+    let existing = state
         .db
         .get_provider_by_id(&original_id, &app_type)?
         .ok_or_else(|| AppError::InvalidInput(format!("Pi provider '{original_id}' not found")))?;
+    if let Some(endpoint) = existing
+        .meta
+        .as_ref()
+        .and_then(|meta| meta.muxue_endpoint.as_deref())
+    {
+        provider.enforce_muxue_urls(&app_type, endpoint)?;
+    }
     strip_unsupported_pi_metadata(&mut provider);
     ProviderService::validate_provider_settings(&app_type, &provider)?;
     ProviderService::normalize_usage_script_credential_overrides(&app_type, &mut provider);

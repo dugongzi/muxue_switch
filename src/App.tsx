@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { invoke } from "@tauri-apps/api/core";
 import { QoderPanel } from "@/components/providers/QoderPanel";
+import { MuxueModels } from "@/components/MuxueModels";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -240,47 +241,102 @@ type MuxueProfile = {
 };
 const muxueProfileKey = ["muxue", "profile"] as const;
 
-function MuxueAccountMenu() {
-  const queryClient = useQueryClient();
-  const { data: profile, isPending, isError, refetch } = useQuery({
+function useMuxueProfile(enabled: boolean) {
+  return useQuery({
     queryKey: muxueProfileKey,
     queryFn: () => invoke<MuxueProfile | null>("muxue_login_profile"),
     retry: false,
+    enabled,
   });
-  useTauriEvent("muxue-login-changed", () => { void refetch(); });
-  useTauriEvent("muxue-login-error", () => { toast.error("登录凭据保存失败，请重试"); });
+}
+
+function MuxueAccountMenu({
+  account,
+}: {
+  account: ReturnType<typeof useMuxueProfile>;
+}) {
+  const queryClient = useQueryClient();
+  const { data: profile, isPending, isError, refetch } = account;
   const logout = async () => {
     try {
       await invoke("muxue_login_clear");
       await queryClient.cancelQueries({ queryKey: muxueProfileKey });
       queryClient.setQueryData(muxueProfileKey, null);
-    } catch (error) { toast.error(String(error)); }
+    } catch (error) {
+      toast.error(String(error));
+    }
   };
   if (isPending) return <span className="text-xs text-fg-3">读取账号中…</span>;
-  if (isError && !profile) return <Button variant="outline" size="sm" onClick={() => void refetch()}>重试获取资料</Button>;
-  if (!profile) return <Button size="sm" onClick={() => void invoke("muxue_login_open").catch(e => toast.error(String(e)))}>登录沐雪</Button>;
+  if (isError && !profile)
+    return (
+      <Button variant="outline" size="sm" onClick={() => void refetch()}>
+        重试获取资料
+      </Button>
+    );
+  if (!profile)
+    return (
+      <Button
+        size="sm"
+        onClick={() =>
+          void invoke("muxue_login_open").catch((e) => toast.error(String(e)))
+        }
+      >
+        登录沐雪
+      </Button>
+    );
   const name = profile.email || "";
   const date = profile.createdAt ? new Date(profile.createdAt) : null;
   return (
     <>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300" aria-label="账户余额">
-        <Wallet size={15} aria-hidden="true" />{profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
+      <span
+        className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300"
+        aria-label="账户余额"
+      >
+        <Wallet size={15} aria-hidden="true" />
+        {profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-2" aria-label={`打开${name}的账号菜单`}>
-            <span className="max-w-28 truncate">{name}</span><ChevronDown size={14} />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-2"
+            aria-label={`打开${name}的账号菜单`}
+          >
+            <span className="max-w-28 truncate">{name}</span>
+            <ChevronDown size={14} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <div className="px-3 py-2"><p className="truncate font-semibold">{name}</p><p className="truncate text-xs text-fg-3">{profile.email || "未提供邮箱"}</p></div>
+          <div className="px-3 py-2">
+            <p className="truncate font-semibold">{name}</p>
+            <p className="truncate text-xs text-fg-3">
+              {profile.email || "未提供邮箱"}
+            </p>
+          </div>
           <DropdownMenuSeparator />
           <dl className="space-y-2 px-3 py-2 text-sm">
-            <div className="flex justify-between"><dt className="text-fg-3">并发上限</dt><dd>{profile.concurrency ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-fg-3">注册时间</dt><dd>{date && Number.isFinite(date.getTime()) ? date.toLocaleDateString("zh-CN") : "—"}</dd></div>
+            <div className="flex justify-between">
+              <dt className="text-fg-3">并发上限</dt>
+              <dd>{profile.concurrency ?? "—"}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-fg-3">注册时间</dt>
+              <dd>
+                {date && Number.isFinite(date.getTime())
+                  ? date.toLocaleDateString("zh-CN")
+                  : "—"}
+              </dd>
+            </div>
           </dl>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive" onSelect={() => void logout()}><LogOut size={15} />退出登录</DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-destructive"
+            onSelect={() => void logout()}
+          >
+            <LogOut size={15} />
+            退出登录
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </>
@@ -303,6 +359,19 @@ function App() {
   const [activeApp, setActiveApp] = useState<AppId>(getInitialApp);
   const sharedFeatureApp = sharedFeatureAppOf(activeApp);
   const [currentView, setCurrentView] = useState<View>(readStoredView);
+  const [muxueEdit, setMuxueEdit] = useState<{
+    app: AppId;
+    providerId: string;
+  } | null>(null);
+  const muxueAccount = useMuxueProfile(currentView === "muxueLogin");
+  const [muxueSession, setMuxueSession] = useState(0);
+  useTauriEvent("muxue-login-changed", () => {
+    setMuxueSession((n) => n + 1);
+    void muxueAccount.refetch();
+  });
+  useTauriEvent("muxue-login-error", () => {
+    toast.error("登录凭据保存失败，请重试");
+  });
   const [settingsSection, setSettingsSection] =
     useState<SettingsSection>("general");
   const [appConfigScrollTarget, setAppConfigScrollTarget] = useState<AppId>();
@@ -1023,6 +1092,7 @@ function App() {
   // 添加 / 编辑 / 用量脚本面板只盖住内容区，侧栏还能点。离开当前页就把它们关掉：
   // 面板的 appId 跟着 activeApp 走，开着切应用会把 A 应用的供应商保存进 B 应用
   const closeProviderPanels = () => {
+    setMuxueEdit(null);
     setIsAddOpen(false);
     editProviderStore.close();
     setUsageProvider(null);
@@ -1055,14 +1125,50 @@ function App() {
     setCurrentView(settingsReturnViewRef.current);
   };
 
-  const selectApp = (app: AppId) => {
+  const selectApp = (app: AppId, providerId?: string) => {
     if (managementBusyRef.current) return;
-    if (confirmLeave(() => selectApp(app))) return;
+    if (confirmLeave(() => selectApp(app, providerId))) return;
     closeProviderPanels();
     setActiveApp(app);
     localStorage.setItem(APP_STORAGE_KEY, app);
     setCurrentView("providers");
+    if (providerId) setMuxueEdit({ app, providerId });
   };
+
+  // 在目标应用的供应商页挂载后读取，离开页面即废弃尚未返回的结果。
+  useLayoutEffect(() => {
+    if (!muxueEdit) return;
+    const { app, providerId } = muxueEdit;
+    if (currentView !== "providers" || activeApp !== app || !visibleApps[app]) {
+      setMuxueEdit(null);
+      return;
+    }
+    let cancelled = false;
+    void providersApi
+      .getAll(app)
+      .then((records) => {
+        if (cancelled || editProviderStore.getSnapshot()) return;
+        const provider = records[providerId];
+        if (provider?.id === providerId) {
+          editProviderStore.open(provider);
+        } else {
+          toast.error("该供应商已不存在");
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          toast.error("读取供应商失败", {
+            description: extractErrorMessage(error),
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setMuxueEdit(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [muxueEdit, currentView, activeApp, visibleApps, editProviderStore]);
 
   const openPage = (page: GlobalPage | "settings") => {
     if (page === "settings") {
@@ -1893,10 +1999,10 @@ function App() {
     switch (currentView) {
       case "muxueLogin":
         return (
-          <>
-            <AppPageHeader title="MUXUEAI" actions={<MuxueAccountMenu />} />
-            <div id="main-content" className="min-h-0 flex-1" />
-          </>
+          <AppPageHeader
+            title="MUXUEAI"
+            actions={<MuxueAccountMenu account={muxueAccount} />}
+          />
         );
       case "usage":
         return (
@@ -2068,10 +2174,22 @@ function App() {
                   ? "app"
                   : currentView
             }
-            className="flex min-h-0 flex-1 flex-col"
+            className={
+              currentView === "muxueLogin"
+                ? "flex flex-col"
+                : "flex min-h-0 flex-1 flex-col"
+            }
           >
             <Suspense fallback={<PageLoading />}>{renderContent()}</Suspense>
           </div>
+          {muxueAccount.data && (
+            <MuxueModels
+              key={`${muxueSession}:${muxueAccount.data.userId ?? muxueAccount.data.email ?? ""}`}
+              visible={currentView === "muxueLogin"}
+              canEditProvider={(app) => Boolean(visibleApps[app])}
+              onEditProvider={selectApp}
+            />
+          )}
         </main>
       </div>
 

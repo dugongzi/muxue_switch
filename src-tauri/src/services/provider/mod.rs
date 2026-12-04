@@ -5921,7 +5921,12 @@ impl ProviderService {
     }
 
     fn normalize_provider_if_claude(app_type: &AppType, provider: &mut Provider) {
-        if matches!(app_type, AppType::Claude) {
+        if matches!(app_type, AppType::Claude)
+            && !provider
+                .meta
+                .as_ref()
+                .is_some_and(|meta| meta.claude_explicit_model_mapping == Some(true))
+        {
             let mut v = provider.settings_config.clone();
             if normalize_claude_models_in_value(&mut v) {
                 provider.settings_config = v;
@@ -6701,6 +6706,13 @@ impl ProviderService {
         let _switch_guard = crate::mode::controller::lock_settled_blocking(state, &app_type)?;
         let existing = state.db.get_provider_by_id(&provider.id, &app_type)?;
         let mut provider = provider;
+        if let Some(endpoint) = existing
+            .as_ref()
+            .and_then(|row| row.meta.as_ref())
+            .and_then(|meta| meta.muxue_endpoint.as_deref())
+        {
+            provider.enforce_muxue_urls(&app_type, endpoint)?;
+        }
         let plan = codex_editor::plan_save(
             existing.as_ref().map(|row| &row.settings_config),
             &provider.settings_config,
@@ -6763,6 +6775,13 @@ impl ProviderService {
         let existing = state.db.get_provider_by_id(&provider.id, &app_type)?;
         let stored = existing.as_ref().map(|row| &row.settings_config);
         let mut provider = provider;
+        if let Some(endpoint) = existing
+            .as_ref()
+            .and_then(|row| row.meta.as_ref())
+            .and_then(|meta| meta.muxue_endpoint.as_deref())
+        {
+            provider.enforce_muxue_urls(&app_type, endpoint)?;
+        }
         enum Edits {
             Gemini(gemini_editor::GeminiEdits),
             Grok(editor_toml::TomlEdits),
@@ -6905,6 +6924,13 @@ impl ProviderService {
         let _switch_guard = crate::mode::controller::lock_settled_blocking(state, &app_type)?;
         let existing = state.db.get_provider_by_id(&provider.id, &app_type)?;
         let mut provider = provider;
+        if let Some(endpoint) = existing
+            .as_ref()
+            .and_then(|row| row.meta.as_ref())
+            .and_then(|meta| meta.muxue_endpoint.as_deref())
+        {
+            provider.enforce_muxue_urls(&app_type, endpoint)?;
+        }
         Self::normalize_provider_if_claude(&app_type, &mut provider);
         let plan = claude_editor::plan_save(
             existing.as_ref().map(|row| &row.settings_config),
@@ -6978,6 +7004,13 @@ impl ProviderService {
         // 字段会盖掉刚写的代理契约）。Codex 还要在锁里读旧行，看它是不是托管账号的行。
         let _switch_guard = lock_settled_holding_native(state, &app_type)?;
         let existing_provider = state.db.get_provider_by_id(&original_id, &app_type)?;
+        if let Some(endpoint) = existing_provider
+            .as_ref()
+            .and_then(|row| row.meta.as_ref())
+            .and_then(|meta| meta.muxue_endpoint.as_deref())
+        {
+            provider.enforce_muxue_urls(&app_type, endpoint)?;
+        }
         // Normalize Claude model keys
         Self::normalize_provider_if_claude(&app_type, &mut provider);
         Self::validate_provider_settings(&app_type, &provider)?;

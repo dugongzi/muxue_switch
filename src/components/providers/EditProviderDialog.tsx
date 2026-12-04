@@ -26,6 +26,8 @@ import type {
 } from "@/lib/api/providers";
 import { useLiveEditConflict } from "@/components/providers/LiveEditConflictDialog";
 import { toastEditorViewFailed } from "@/components/providers/forms/hooks/useDraftEditorProjection";
+import { parse as parseToml } from "smol-toml";
+import { extractGrokBuildBaseUrl } from "@/utils/grokBuildConfig";
 import { appHas } from "@/config/appSpecs";
 
 interface EditProviderDialogProps {
@@ -41,6 +43,8 @@ interface EditProviderDialogProps {
   isProxyTakeover?: boolean; // 代理接管模式下不读取 live（避免显示被接管后的代理配置）
   /** 正在编辑的是当前生效的那家（切换式应用）：页头下提示保存后立即生效 */
   isCurrent?: boolean;
+  /** 编辑尚未落库的草稿时，跳过 live 配置读取与编辑冲突基准。 */
+  draftMode?: boolean;
   /** 从供应商页哪一格打开的，见 ProviderForm 的同名参数 */
   modeView?: AppMode;
 }
@@ -64,6 +68,48 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
+function connectionFields(
+  app: AppId,
+  config: Record<string, unknown>,
+): {
+  urls: Array<{ path: string; value: unknown }>;
+  keys: Array<{ path: string; value: unknown }>;
+} {
+  const urls: Array<{ path: string; value: unknown }> = [];
+  const keys: Array<{ path: string; value: unknown }> = [];
+  const visit = (value: unknown, path: string) => {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => visit(item, `${path}[${index}]`));
+      return;
+    }
+    const record = asRecord(value);
+    if (!record) return;
+    for (const [key, child] of Object.entries(record)) {
+      const childPath = path ? `${path}.${key}` : key;
+      const normalizedKey = key.toLowerCase().replace(/[-_]/g, "");
+      if (
+        normalizedKey !== "websiteurl" &&
+        (normalizedKey.endsWith("baseurl") ||
+          ["url", "uri", "endpoint", "apiendpoint"].includes(normalizedKey))
+      ) {
+        urls.push({ path: childPath, value: child });
+      }
+      if (/(?:apikey|authtoken|bearertoken|accesstoken|envkey)/i.test(normalizedKey)) {
+        keys.push({ path: childPath, value: child });
+      }
+      if (key !== "config") visit(child, childPath);
+    }
+  };
+  visit(config, "");
+  if (app === "codex" || app === "grokbuild") {
+    visit(parseToml(String(config.config ?? "")), "config");
+  }
+  return {
+    urls: urls.sort((a, b) => a.path.localeCompare(b.path)),
+    keys: keys.sort((a, b) => a.path.localeCompare(b.path)),
+  };
+}
+
 export function EditProviderDialog({
   open,
   provider,
@@ -72,6 +118,7 @@ export function EditProviderDialog({
   appId,
   isProxyTakeover = false,
   isCurrent = false,
+  draftMode = false,
   modeView,
 }: EditProviderDialogProps) {
   const { t } = useTranslation();
@@ -200,6 +247,12 @@ export function EditProviderDialog({
       if (!open || !provider) {
         loadedSessionTokenRef.current = null;
         commitLiveState(false, null, null);
+        return;
+      }
+
+      if (draftMode) {
+        loadedSessionTokenRef.current = formSessionToken;
+        commitLiveState(true, null, null);
         return;
       }
 
@@ -337,7 +390,41 @@ export function EditProviderDialog({
         string,
         unknown
       >;
+      const endpoint = provider.meta?.muxueEndpoint;
+      if (endpoint) {
+        const previous = connectionFields(appId, provider.settingsConfig);
+        const next = connectionFields(appId, parsedConfig);
+        const previousKeys = new Map(previous.keys.map(({ path, value }) => [path, value]));
+        if (
+          next.keys.length !== previous.keys.length ||
+          previous.keys.some(
+            ({ path, value }) => !Object.is(previousKeys.get(path), value),
+          ) ||
+          next.keys.some(({ path, value }) => !Object.is(previousKeys.get(path), value))
+        ) {
+          throw new Error("沐雪渠道的 API Key 固定，不能修改");
+        }
+        const lockedUrls = new Map(previous.urls.map(({ path, value }) => [path, value]));
+        if (
+          next.urls.length !== previous.urls.length ||
+          next.urls.some(({ path, value }) => {
+            const original = lockedUrls.get(path);
+            return (
+              typeof value !== "string" ||
+              typeof original !== "string" ||
+              value.replace(/\/+$/, "") !== original.replace(/\/+$/, "") ||
+              value.replace(/\/+$/, "") !== endpoint.replace(/\/+$/, "")
+            );
+          })
+        ) {
+          throw new Error("沐雪渠道的请求地址固定，不能修改");
+        }
+        if (appId === "grokbuild" && extractGrokBuildBaseUrl(String(parsedConfig.config ?? "")).replace(/\/+$/, "") !== endpoint.replace(/\/+$/, "")) {
+          throw new Error("沐雪渠道的请求地址固定，不能修改");
+        }
+      }
       const nextProviderId =
+        !draftMode &&
         (appId === "opencode" || appId === "openclaw" || appId === "pi") &&
         values.providerKey?.trim()
           ? values.providerKey.trim()
@@ -348,13 +435,13 @@ export function EditProviderDialog({
         id: nextProviderId,
         name: values.name.trim(),
         notes: values.notes?.trim() || undefined,
-        websiteUrl: values.websiteUrl?.trim() || undefined,
+        websiteUrl: endpoint ? provider.websiteUrl : values.websiteUrl?.trim() || undefined,
         settingsConfig: parsedConfig,
         icon: values.icon?.trim() || undefined,
         iconColor: values.iconColor?.trim() || undefined,
         ...(values.presetCategory ? { category: values.presetCategory } : {}),
         // 保留或更新 meta 字段
-        ...(values.meta ? { meta: values.meta } : {}),
+        ...(values.meta ? { meta: endpoint ? { ...values.meta, muxueEndpoint: endpoint } : values.meta } : {}),
       };
 
       const submit = async (onConflict: EditorConflictPolicy) => {
@@ -388,7 +475,7 @@ export function EditProviderDialog({
 
   const liveFile = !isProxyTakeover ? LIVE_FILE[appId] : undefined;
   const currentNotice =
-    isCurrent && SWITCH_APPS.includes(appId) ? (
+    !draftMode && isCurrent && SWITCH_APPS.includes(appId) ? (
       <Notice
         tone="neutral"
         title={

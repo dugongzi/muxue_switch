@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useMuxueForm } from "./MuxueFormContext";
 import ApiKeyInput from "../ApiKeyInput";
 import type { ProviderCategory } from "@/types";
 
@@ -39,6 +40,7 @@ export function ApiKeySection({
   hint,
 }: ApiKeySectionProps) {
   const { t } = useTranslation();
+  if (useMuxueForm()) return null;
 
   const defaultPlaceholder = {
     official: t("providerForm.officialNoApiKey", {

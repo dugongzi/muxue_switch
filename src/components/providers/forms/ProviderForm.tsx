@@ -128,6 +128,7 @@ import { CodexFormFields } from "./CodexFormFields";
 import { GeminiFormFields } from "./GeminiFormFields";
 import { KimiProviderForm } from "./KimiProviderForm";
 import { CopilotProviderForm } from "./CopilotProviderForm";
+import { MuxueFormContext } from "./shared/MuxueFormContext";
 import { AgyAccountSelect } from "./AgyOAuthSection";
 import {
   AGY_MODEL_ISSUE_KEYS,
@@ -392,6 +393,14 @@ function CodexConfigEditorWithName({
 }
 
 export function ProviderForm(props: ProviderFormProps) {
+  return (
+    <MuxueFormContext.Provider value={Boolean(props.initialData?.meta?.muxueEndpoint)}>
+      <AppProviderForm {...props} />
+    </MuxueFormContext.Provider>
+  );
+}
+
+function AppProviderForm(props: ProviderFormProps) {
   if (props.appId === "kimi") return <KimiProviderForm {...props} />;
   if (props.appId === "copilot") return <CopilotProviderForm {...props} />;
   if (props.appId === "mcode" || props.appId === "dsh")

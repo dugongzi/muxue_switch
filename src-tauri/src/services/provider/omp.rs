@@ -96,10 +96,17 @@ pub(super) fn update(
     if original_id.is_some_and(|id| id != provider.id) {
         return Err(AppError::Config("omp.errors.renameProvider".into()));
     }
-    state
+    let existing = state
         .db
         .get_provider_by_id(&provider.id, &AppType::Omp)?
         .ok_or_else(|| AppError::Config("omp.errors.providerMissing".into()))?;
+    if let Some(endpoint) = existing
+        .meta
+        .as_ref()
+        .and_then(|meta| meta.muxue_endpoint.as_deref())
+    {
+        provider.enforce_muxue_urls(&AppType::Omp, endpoint)?;
+    }
     prepare(&mut provider)?;
     omp_config::change_and_commit(
         &provider.id,

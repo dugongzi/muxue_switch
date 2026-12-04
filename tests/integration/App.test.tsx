@@ -11,6 +11,7 @@ import {
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { providersApi } from "@/lib/api/providers";
+import { useUnsavedChangesTracker } from "@/lib/unsavedChanges";
 import {
   resetProviderState,
   setCurrentProviderId,
@@ -252,6 +253,192 @@ describe("App integration with MSW", () => {
     windowMocks.onScaleChanged.mockImplementation(listen);
     localStorage.removeItem("cc-switch-last-view");
     localStorage.removeItem("cc-switch-last-app");
+  });
+
+  async function renderMuxueResult() {
+    localStorage.setItem("cc-switch-last-view", "muxueLogin");
+    const prepared = {
+      id: "muxue-new",
+      name: "Draft Codex",
+      websiteUrl: "https://v2.muxueai.pro",
+      meta: { muxueEndpoint: "https://v2.muxueai.pro/v1" },
+      settingsConfig: { config: 'model = "demo"' },
+    };
+    let draftId: string;
+    const createKey = vi.fn(async ({ request }: { request: Request }) => {
+      ({ draftId } = (await request.json()) as { draftId: string });
+      return HttpResponse.json(null);
+    });
+    server.use(
+      http.post("http://tauri.local/muxue_login_profile", () =>
+        HttpResponse.json({ userId: 42, email: "test@example.com" }),
+      ),
+      http.post("http://tauri.local/muxue_model_catalog", () =>
+        HttpResponse.json([
+          {
+            id: 8,
+            name: "OpenAI 分组",
+            platform: "openai",
+            models: [{ name: "demo" }],
+          },
+        ]),
+      ),
+      http.post("http://tauri.local/muxue_model_create", createKey),
+      http.post("http://tauri.local/muxue_model_candidates", () =>
+        HttpResponse.json([{ id: "codex", requiresProxy: false }]),
+      ),
+      http.post("http://tauri.local/muxue_model_prepare", async ({ request }) => {
+        expect(await request.json()).toEqual({ draftId, app: "codex" });
+        return HttpResponse.json(prepared);
+      }),
+      http.post("http://tauri.local/muxue_model_save", async ({ request }) => {
+        expect(await request.json()).toEqual({
+          draftId,
+          app: "codex",
+          provider: { ...prepared, name: `${prepared.name}-edited` },
+        });
+        return HttpResponse.json(prepared.id);
+      }),
+    );
+    setProviders("claude", {
+      "muxue-new": { id: "muxue-new", name: "Wrong app", settingsConfig: {} },
+    });
+    setProviders("codex", {
+      "codex-active": {
+        id: "codex-active",
+        name: "Active Codex",
+        settingsConfig: {},
+      },
+      "muxue-new": { id: "muxue-new", name: "New Codex", settingsConfig: {} },
+    });
+    setCurrentProviderId("codex", "codex-active");
+    const { default: App } = await import("@/App");
+    function WithUnsavedForm() {
+      const tracker = useUnsavedChangesTracker();
+      return (
+        <>
+          <div {...tracker}>
+            <input aria-label="unsaved-test-form" />
+          </div>
+          <App />
+        </>
+      );
+    }
+    renderApp(WithUnsavedForm);
+    for (const name of [
+      "新建模型",
+      /^OpenAI 1/,
+      /OpenAI 分组/,
+      "demo",
+      "创建 Key 并匹配应用",
+      "Codex：配置并添加",
+    ]) {
+      fireEvent.click(await screen.findByRole("button", { name }));
+    }
+    const editor = await screen.findByTestId("edit-provider-dialog");
+    expect(localStorage.getItem("cc-switch-last-view")).toBe("muxueLogin");
+    fireEvent.click(within(editor).getByRole("button", { name: "confirm-edit" }));
+    const edit = await screen.findByRole("button", { name: "编辑供应商" });
+    return { edit, createKey };
+  }
+
+  it("edits the exact Muxue provider after confirmed navigation and keeps the active provider", async () => {
+    const { edit, createKey } = await renderMuxueResult();
+    expect(
+      screen.queryByTestId("edit-provider-dialog"),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("unsaved-test-form"), {
+      target: { value: "dirty" },
+    });
+    fireEvent.click(edit);
+    fireEvent.click(await screen.findByText("cancel-delete"));
+    expect(edit).toBeVisible();
+    expect(
+      screen.queryByTestId("edit-provider-dialog"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(edit);
+    fireEvent.click(await screen.findByText("confirm-delete"));
+    expect(
+      await screen.findByTestId("edit-provider-dialog"),
+    ).toBeInTheDocument();
+    expect(localStorage.getItem("cc-switch-last-app")).toBe("codex");
+    fireEvent.click(screen.getByText("confirm-edit"));
+    await waitFor(() =>
+      expect(screen.getByTestId("provider-list")).toHaveTextContent(
+        "New Codex-edited",
+      ),
+    );
+    expect(screen.getByTestId("current-provider")).toHaveTextContent(
+      "codex-active",
+    );
+    expect(createKey).toHaveBeenCalledTimes(1);
+  }, 20_000);
+
+  it.each(["missing", "offline"])(
+    "does not open or recreate a Muxue provider when its lookup is %s",
+    async (failure) => {
+      const { edit, createKey } = await renderMuxueResult();
+      const getAll = providersApi.getAll.bind(providersApi);
+      const lookup = vi
+        .spyOn(providersApi, "getAll")
+        .mockImplementation(async (app) => {
+          if (app !== "codex") return getAll(app);
+          if (failure === "offline") throw new Error("offline");
+          return {
+            "codex-active": {
+              id: "codex-active",
+              name: "Active Codex",
+              settingsConfig: {},
+            },
+          };
+        });
+      try {
+        fireEvent.click(edit);
+        await waitFor(() =>
+          expect(toastErrorMock).toHaveBeenCalledWith(
+            ...(failure === "offline"
+              ? ["读取供应商失败", { description: "offline" }]
+              : ["该供应商已不存在"]),
+          ),
+        );
+        expect(lookup).toHaveBeenCalledWith("codex");
+        expect(
+          screen.queryByTestId("edit-provider-dialog"),
+        ).not.toBeInTheDocument();
+        expect(createKey).toHaveBeenCalledTimes(1);
+      } finally {
+        lookup.mockRestore();
+      }
+    },
+  );
+
+  it("ignores a Muxue edit lookup that finishes after leaving the target app", async () => {
+    const { edit, createKey } = await renderMuxueResult();
+    const getAll = providersApi.getAll.bind(providersApi);
+    const records = await getAll("codex");
+    let finish!: (value: typeof records) => void;
+    const pending = new Promise<typeof records>((resolve) => {
+      finish = resolve;
+    });
+    const lookup = vi
+      .spyOn(providersApi, "getAll")
+      .mockImplementation((app) => (app === "codex" ? pending : getAll(app)));
+    try {
+      fireEvent.click(edit);
+      await waitFor(() => expect(lookup).toHaveBeenCalledWith("codex"));
+      fireEvent.click(sidebarApp("Claude Code"));
+      await act(async () => {
+        finish(records);
+      });
+      expect(localStorage.getItem("cc-switch-last-app")).toBe("claude");
+      expect(
+        screen.queryByTestId("edit-provider-dialog"),
+      ).not.toBeInTheDocument();
+      expect(createKey).toHaveBeenCalledTimes(1);
+    } finally {
+      lookup.mockRestore();
+    }
   });
 
   it("covers basic provider flows via real hooks", async () => {

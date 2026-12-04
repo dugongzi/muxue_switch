@@ -1,3 +1,4 @@
+import { ConnectionFields } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -156,6 +157,7 @@ export function BasicFormFields({
         />
       </div>
 
+      <ConnectionFields>
       <FormField
         control={form.control}
         name="websiteUrl"
@@ -177,6 +179,7 @@ export function BasicFormFields({
           </FormItem>
         )}
       />
+      </ConnectionFields>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { ConnectionFields } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { useState, useRef, useCallback, useMemo } from "react";
 import { FormLabel } from "@/components/ui/form";
@@ -243,6 +244,7 @@ export function HermesFormFields({
         </Select>
       </div>
 
+      <ConnectionFields>
       <div className="space-y-2">
         <FormLabel htmlFor="hermes-baseurl">
           {t("hermes.form.baseUrl", { defaultValue: "API 端点" })}
@@ -264,6 +266,8 @@ export function HermesFormFields({
           <p className="text-xs text-destructive">{baseUrlErrorMessage}</p>
         )}
       </div>
+
+      </ConnectionFields>
 
       <ApiKeySection
         value={apiKey}

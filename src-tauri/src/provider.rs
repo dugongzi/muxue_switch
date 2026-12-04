@@ -6,6 +6,8 @@ use std::collections::HashMap;
 
 use crate::provider_kind::ProviderKind;
 
+pub(crate) const MUXUE_WEBSITE_URL: &str = "https://v2.muxueai.pro";
+
 pub(crate) fn parse_billing_multiplier(raw: &str) -> Result<rust_decimal::Decimal, String> {
     let raw = raw.trim();
     let syntax_ok = !raw.is_empty() && raw.bytes().all(|c| c.is_ascii_digit() || c == b'.');
@@ -76,6 +78,110 @@ pub fn is_official_category(category: Option<&str>) -> bool {
 impl Provider {
     pub fn has_official_category(&self) -> bool {
         is_official_category(self.category.as_deref())
+    }
+
+    pub(crate) fn enforce_muxue_urls(
+        &mut self,
+        app: &crate::app_config::AppType,
+        endpoint: &str,
+    ) -> Result<(), crate::error::AppError> {
+        fn check(
+            value: Option<&Value>,
+            expected: &str,
+            field: &str,
+        ) -> Result<(), crate::error::AppError> {
+            if let Some(actual) = value.and_then(Value::as_str) {
+                if !actual.is_empty()
+                    && actual.trim().trim_end_matches('/') != expected.trim().trim_end_matches('/')
+                {
+                    return Err(crate::error::AppError::InvalidInput(format!(
+                        "沐雪渠道的{field}固定，不能修改"
+                    )));
+                }
+            }
+            Ok(())
+        }
+
+        if self
+            .website_url
+            .as_deref()
+            .is_some_and(|url| url.trim_end_matches('/') != MUXUE_WEBSITE_URL.trim_end_matches('/'))
+        {
+            return Err(crate::error::AppError::InvalidInput(
+                "沐雪渠道的官网地址固定，不能修改".into(),
+            ));
+        }
+        use crate::app_config::AppType::*;
+        let s = &self.settings_config;
+        let paths: Vec<(Vec<&str>, &str)> = match app {
+            Claude | ClaudeDesktop => vec![
+                (vec!["env", "ANTHROPIC_BASE_URL"], endpoint),
+                (vec!["base_url"], endpoint),
+                (vec!["baseURL"], endpoint),
+                (vec!["apiEndpoint"], endpoint),
+            ],
+            Gemini | Agy => vec![(vec!["env", "GOOGLE_GEMINI_BASE_URL"], endpoint)],
+            OpenCode | ZCode | Mcode | Dsh => vec![(vec!["options", "baseURL"], endpoint)],
+            Pi | Omp => vec![(vec!["baseUrl"], endpoint)],
+            Hermes => vec![(vec!["base_url"], endpoint)],
+            Kimi => vec![(vec!["provider", "base_url"], endpoint)],
+            Copilot => vec![(vec!["provider", "baseUrl"], endpoint)],
+            WorkBuddy => vec![(vec!["url"], endpoint)],
+            Codex => {
+                let text = s.get("config").and_then(Value::as_str).unwrap_or("");
+                let configured = crate::codex_config::extract_codex_base_url(text);
+                if let Some(url) = configured.as_deref() {
+                    if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
+                        return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                    }
+                }
+                if let Ok(doc) = text.parse::<toml::Value>() {
+                    if let Some(url) = doc.get("openai_base_url").and_then(toml::Value::as_str) {
+                        if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
+                            return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                        }
+                    }
+                }
+                vec![(vec!["base_url"], endpoint), (vec!["baseURL"], endpoint)]
+            }
+            GrokBuild => {
+                let text = s.get("config").and_then(Value::as_str).unwrap_or("");
+                if let Some(url) = crate::grok_config::extract_base_url(text) {
+                    if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
+                        return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                    }
+                }
+                vec![]
+            }
+            OpenClaw => vec![(vec!["baseUrl"], endpoint)],
+            Codebuddy | Qoder => vec![],
+        };
+        for (path, expected) in paths {
+            let mut value = s;
+            for key in path {
+                value = value.get(key).unwrap_or(&Value::Null);
+            }
+            check(Some(value), expected, "请求地址")?;
+        }
+        if let Some(meta) = self.meta.as_ref() {
+            for candidate in meta.custom_endpoints.values() {
+                check(
+                    Some(&Value::String(candidate.url.clone())),
+                    endpoint,
+                    "备用请求地址",
+                )?;
+            }
+        }
+        if let Some(meta) = self.meta.as_mut() {
+            meta.muxue_endpoint = Some(endpoint.to_string());
+        } else {
+            self.meta = Some(ProviderMeta {
+                muxue_endpoint: Some(endpoint.to_string()),
+                ..Default::default()
+            });
+        }
+        self.website_url = Some(MUXUE_WEBSITE_URL.to_string());
+        Ok(())
     }
 
     /// 从现有ID创建供应商
@@ -578,6 +684,12 @@ pub struct ProviderMeta {
         skip_serializing_if = "Option::is_none"
     )]
     pub common_config_enabled: Option<bool>,
+    /// Claude Code 档位只采用显式值，保存或编辑时不从主模型补齐。
+    #[serde(
+        rename = "claudeExplicitModelMapping",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub claude_explicit_model_mapping: Option<bool>,
     /// Claude Desktop 3P 写入模式：direct（直连）或 proxy（预留）
     #[serde(rename = "claudeDesktopMode", skip_serializing_if = "Option::is_none")]
     pub claude_desktop_mode: Option<ClaudeDesktopMode>,
@@ -711,6 +823,8 @@ pub struct ProviderMeta {
     /// - "github_copilot": GitHub Copilot 供应商
     #[serde(rename = "providerType", skip_serializing_if = "Option::is_none")]
     pub provider_type: Option<String>,
+    #[serde(rename = "muxueEndpoint", skip_serializing_if = "Option::is_none")]
+    pub muxue_endpoint: Option<String>,
     /// GitHub Copilot 关联账号 ID（仅 github_copilot 供应商使用）
     /// 用于多账号支持，关联到特定的 GitHub 账号
     #[serde(rename = "githubAccountId", skip_serializing_if = "Option::is_none")]
@@ -1303,7 +1417,7 @@ mod tests {
     use super::{
         ClaudeModelConfig, CodexCopilotApiFormat, CodexModelConfig, GeminiModelConfig,
         LocalProxyRequestOverrides, OpenCodeProviderConfig, Provider, ProviderManager,
-        ProviderMeta, UniversalProvider,
+        ProviderMeta, UniversalProvider, MUXUE_WEBSITE_URL,
     };
     use serde_json::json;
     use std::collections::HashMap;
@@ -1795,6 +1909,36 @@ mod tests {
 
     fn provider_with(settings_config: serde_json::Value) -> Provider {
         Provider::with_id("p".to_string(), "P".to_string(), settings_config, None)
+    }
+
+    #[test]
+    fn muxue_url_constraint_preserves_other_fields_and_rejects_changed_endpoint() {
+        let endpoint = "https://v2.muxueai.pro";
+        let mut provider = provider_with(json!({
+            "env": {"ANTHROPIC_BASE_URL": endpoint, "ANTHROPIC_MODEL": "model-a"}
+        }));
+        provider.website_url = Some(MUXUE_WEBSITE_URL.to_string());
+        provider
+            .enforce_muxue_urls(&AppType::Claude, endpoint)
+            .unwrap();
+        provider.settings_config["env"]["ANTHROPIC_MODEL"] = json!("model-b");
+        assert!(provider
+            .enforce_muxue_urls(&AppType::Claude, endpoint)
+            .is_ok());
+        provider.settings_config["env"]["ANTHROPIC_BASE_URL"] = json!("https://elsewhere.example");
+        assert!(provider
+            .enforce_muxue_urls(&AppType::Claude, endpoint)
+            .is_err());
+    }
+
+    #[test]
+    fn muxue_codex_constraint_checks_selected_toml_route() {
+        let mut provider = provider_with(json!({
+            "config": "model_provider = \"custom\"\n[model_providers.custom]\nbase_url = \"https://elsewhere.example\""
+        }));
+        assert!(provider
+            .enforce_muxue_urls(&AppType::Codex, "https://v2.muxueai.pro")
+            .is_err());
     }
 
     #[test]

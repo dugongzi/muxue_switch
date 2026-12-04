@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useMuxueForm } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import {
   closestCenter,
@@ -502,6 +503,7 @@ export function CodexFormFields({
   directModeFormatNotice,
 }: CodexFormFieldsProps) {
   const { t } = useTranslation();
+  const isMuxue = useMuxueForm();
 
   const [fetchedModels, setFetchedModels] = useState<FetchedModel[]>([]);
   const [isFetchingModels, setIsFetchingModels] = useState(false);
@@ -1331,7 +1333,7 @@ export function CodexFormFields({
     </div>
   );
 
-  const anthropicAuthFieldSelect = (
+  const anthropicAuthFieldSelect = !isMuxue && (
     <div className="space-y-1.5">
       {labelWithHelp(
         t("codexConfig.anthropicAuthFieldLabel", { defaultValue: "认证字段" }),

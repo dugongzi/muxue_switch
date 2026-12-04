@@ -1,3 +1,4 @@
+import { useMuxueForm } from "./MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { FormLabel } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
@@ -23,6 +24,7 @@ export function FullUrlToggle({
   className,
 }: FullUrlToggleProps) {
   const { t } = useTranslation();
+  if (useMuxueForm()) return null;
   const label = t("providerForm.fullUrlLabel", { defaultValue: "完整 URL" });
 
   return (

@@ -179,6 +179,8 @@ export interface LocalProxyRequestOverrides {
 
 // 供应商元数据（字段名与后端一致，保持 snake_case）
 export interface ProviderMeta {
+  /** 沐雪渠道固定的请求地址，同时标识由沐雪管理连接信息的卡片。 */
+  muxueEndpoint?: string;
   /** Explicit multiplier for future local-proxy reference costs; absent means 1. */
   billingMultiplier?: string;
   // 自定义端点：以 URL 为键，值为端点信息

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMuxueForm } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { HelpTip } from "@/components/ui/help-tip";
@@ -278,6 +279,7 @@ export function ClaudeFormFields({
   onStackModelRowsChange,
 }: ClaudeFormFieldsProps) {
   const { t } = useTranslation();
+  const isMuxue = useMuxueForm();
   const hasRequestOverrides = Boolean(
     localProxyHeadersOverride.trim() || localProxyBodyOverride.trim(),
   );
@@ -992,7 +994,7 @@ export function ClaudeFormFields({
   const authFieldLabel = t("providerForm.authField", {
     defaultValue: "认证字段",
   });
-  const authFieldSelect = (
+  const authFieldSelect = !isMuxue && (
     <div className="space-y-2">
       <div className="flex items-center gap-0.5">
         <FormLabel>{authFieldLabel}</FormLabel>

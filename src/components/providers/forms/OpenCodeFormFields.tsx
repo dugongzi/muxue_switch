@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { ConnectionFields } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -753,7 +754,7 @@ export function OpenCodeFormFields({
         partnerPromotionKey={partnerPromotionKey}
       />
 
-      {/* Base URL */}
+      <ConnectionFields>
       <div className="space-y-2">
         <FormLabel htmlFor="opencode-baseurl">
           {t("opencode.baseUrl", { defaultValue: "Base URL" })}
@@ -765,6 +766,8 @@ export function OpenCodeFormFields({
           placeholder="https://api.example.com/v1"
         />
       </div>
+
+      </ConnectionFields>
 
       <RequestHeadersEditor
         headers={headers}

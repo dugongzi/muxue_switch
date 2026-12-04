@@ -45,6 +45,21 @@ pub fn add_custom_endpoint(
         ));
     }
 
+    if state
+        .db
+        .get_provider_by_id(provider_id, &app_type)?
+        .is_some_and(|provider| {
+            provider
+                .meta
+                .as_ref()
+                .and_then(|meta| meta.muxue_endpoint.as_deref())
+                .is_some()
+        })
+    {
+        return Err(AppError::InvalidInput(
+            "沐雪渠道不支持添加备用请求地址".into(),
+        ));
+    }
     state
         .db
         .add_custom_endpoint(&app_type, provider_id, &normalized)?;
@@ -59,6 +74,21 @@ pub fn remove_custom_endpoint(
     url: String,
 ) -> Result<(), AppError> {
     let normalized = url.trim().trim_end_matches('/').to_string();
+    if state
+        .db
+        .get_provider_by_id(provider_id, &app_type)?
+        .is_some_and(|provider| {
+            provider
+                .meta
+                .as_ref()
+                .and_then(|meta| meta.muxue_endpoint.as_deref())
+                .is_some()
+        })
+    {
+        return Err(AppError::InvalidInput(
+            "沐雪渠道不支持修改备用请求地址".into(),
+        ));
+    }
     state
         .db
         .remove_custom_endpoint(&app_type, provider_id, &normalized)?;

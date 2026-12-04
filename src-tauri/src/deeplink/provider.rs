@@ -17,14 +17,7 @@ use crate::AppType;
 use serde_json::json;
 use std::str::FromStr;
 
-/// Import a provider from a deep link request
-///
-/// This function:
-/// 1. Validates the request
-/// 2. Merges config file if provided (v3.8+)
-/// 3. Converts it to a Provider structure
-/// 4. Delegates to ProviderService for actual import
-/// 5. Optionally sets as current provider if enabled=true
+/// Import a provider, optionally making it active according to the deep-link settings.
 pub fn import_provider_from_deeplink(
     state: &AppState,
     request: DeepLinkImportRequest,
@@ -104,43 +97,14 @@ pub fn import_provider_from_deeplink(
         .map_err(|_| AppError::InvalidInput(format!("Invalid app type: {app_str}")))?;
 
     // Build provider configuration based on app type
-    let mut provider = build_provider_from_request(&app_type, &merged_request)?;
+    let mut provider = build_provider(&app_type, &merged_request, false)?;
 
-    provider.id = if matches!(app_type, AppType::Copilot) {
+    let id = if matches!(app_type, AppType::Copilot) {
         copilot_link_provider_id(state, &name)?
-    } else if matches!(
-        app_type,
-        AppType::OpenCode
-            | AppType::Mcode
-            | AppType::Kimi
-            | AppType::Dsh
-            | AppType::Omp
-            | AppType::ZCode
-    ) {
-        // Display names may be Unicode, but these apps' native keys must pass their slug rules
-        // (DeepSeek Harness only takes lowercase hyphenated ids, MCode ASCII letters and digits,
-        // ZCode `[A-Za-z0-9:_-]`).
-        let slug = name
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .filter(|part| !part.is_empty())
-            .collect::<Vec<_>>()
-            .join("-")
-            .to_ascii_lowercase();
-        let slug = if slug.is_empty() { "provider" } else { &slug };
-        format!("{slug}-{}", uuid::Uuid::new_v4().simple())
     } else {
-        let timestamp = chrono::Utc::now().timestamp_millis();
-        let sanitized_name = name
-            .chars()
-            .filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_')
-            .collect::<String>()
-            .to_lowercase();
-        format!("{sanitized_name}-{timestamp}")
+        link_provider_id(&app_type, &name)
     };
-
-    if matches!(app_type, AppType::Kimi) {
-        namespace_kimi_models(&mut provider.settings_config, &provider.id);
-    }
+    assign_link_provider_id(&app_type, &mut provider, id);
 
     let provider_id = provider.id.clone();
 
@@ -179,13 +143,53 @@ pub fn import_provider_from_deeplink(
         }
     }
 
-    // If enabled=true, set as current provider.
     if !additive && activate {
         ProviderService::switch(state, app_type.clone(), &provider_id)?;
         log::info!("Provider '{provider_id}' set as current for {app_type:?}");
     }
 
     Ok(provider_id)
+}
+
+fn link_provider_id(app_type: &AppType, name: &str) -> String {
+    if matches!(
+        app_type,
+        AppType::Copilot
+            | AppType::OpenCode
+            | AppType::Mcode
+            | AppType::Kimi
+            | AppType::Dsh
+            | AppType::Omp
+            | AppType::ZCode
+    ) {
+        // Display names may be Unicode, but these apps' native keys must pass their slug rules
+        // (DeepSeek Harness only takes lowercase hyphenated ids, MCode ASCII letters and digits,
+        // ZCode `[A-Za-z0-9:_-]`).
+        let slug = name
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join("-")
+            .to_ascii_lowercase();
+        let slug = if slug.is_empty() { "provider" } else { &slug };
+        format!("{slug}-{}", uuid::Uuid::new_v4().simple())
+    } else {
+        // Keep a numeric suffix without colliding on same-millisecond imports.
+        let suffix = uuid::Uuid::new_v4().as_u128();
+        let sanitized_name = name
+            .chars()
+            .filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_')
+            .collect::<String>()
+            .to_lowercase();
+        format!("{sanitized_name}-{suffix}")
+    }
+}
+
+fn assign_link_provider_id(app_type: &AppType, provider: &mut Provider, id: String) {
+    provider.id = id;
+    if matches!(app_type, AppType::Kimi) {
+        namespace_kimi_models(&mut provider.settings_config, &provider.id);
+    }
 }
 
 /// Copilot CLI 的卡片 id 就是 `/model` 里 `<id>/<模型>` 的前缀，用户看得见：取名字的
@@ -223,7 +227,7 @@ fn copilot_link_provider_id(state: &AppState, name: &str) -> Result<String, AppE
 
 /// 链接声明的接口格式（`apiFormat`）。站长只学这一套词，各应用换算成自己的字段。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ApiFormat {
+pub enum ApiFormat {
     Anthropic,
     OpenAiChat,
     OpenAiResponses,
@@ -233,7 +237,7 @@ pub(crate) enum ApiFormat {
 impl ApiFormat {
     const VALUES: &'static str = "anthropic, openai_chat, openai_responses, gemini_native";
 
-    fn parse(value: &str) -> Result<Self, AppError> {
+    pub fn parse(value: &str) -> Result<Self, AppError> {
         match value.trim() {
             "anthropic" => Ok(Self::Anthropic),
             "openai_chat" => Ok(Self::OpenAiChat),
@@ -252,7 +256,7 @@ impl ApiFormat {
     /// 其余应用写进各自配置里选择协议的字段：OpenCode 的 `npm`、OpenClaw / Pi 的 `api`、
     /// Hermes 的 `api_mode`。Gemini CLI 只有原生接口。WorkBuddy 的自定义模型只走
     /// Chat Completions，卡片不写协议字段，这里只用来放行这一种格式。
-    fn native_value(self, app_type: &AppType) -> Option<&'static str> {
+    pub fn native_value(self, app_type: &AppType) -> Option<&'static str> {
         use ApiFormat::*;
         match (app_type, self) {
             (AppType::Claude | AppType::ClaudeDesktop, Anthropic) => Some("anthropic"),
@@ -426,10 +430,36 @@ fn has_dynamic_reference(value: &str, is_pi: bool) -> bool {
         })
 }
 
-/// Build a Provider structure from a deep link request
-pub(crate) fn build_provider_from_request(
+#[cfg(test)]
+pub(super) fn build_provider_from_request(
     app_type: &AppType,
     request: &DeepLinkImportRequest,
+) -> Result<Provider, AppError> {
+    build_provider(app_type, request, false)
+}
+
+pub(crate) fn build_muxue_provider(
+    app_type: &AppType,
+    request: &DeepLinkImportRequest,
+) -> Result<Provider, AppError> {
+    let mut provider = build_provider(app_type, request, true)?;
+    let id = link_provider_id(app_type, &provider.name);
+    assign_link_provider_id(app_type, &mut provider, id);
+    provider.website_url = Some(crate::provider::MUXUE_WEBSITE_URL.to_string());
+    if let Some(meta) = provider.meta.as_mut() {
+        meta.muxue_endpoint = request.endpoint.clone();
+    } else {
+        let mut meta = ProviderMeta::default();
+        meta.muxue_endpoint = request.endpoint.clone();
+        provider.meta = Some(meta);
+    }
+    Ok(provider)
+}
+
+fn build_provider(
+    app_type: &AppType,
+    request: &DeepLinkImportRequest,
+    muxue: bool,
 ) -> Result<Provider, AppError> {
     let api_format = link_api_format(app_type, request)?;
     check_link_values(app_type, request)?;
@@ -475,11 +505,16 @@ pub(crate) fn build_provider_from_request(
 
     // Build usage script configuration if provided
     let mut meta = build_provider_meta(app_type, request)?;
+    if muxue && matches!(app_type, AppType::Claude) {
+        meta.get_or_insert_with(ProviderMeta::default)
+            .claude_explicit_model_mapping = Some(true);
+    }
     if matches!(app_type, AppType::ClaudeDesktop) {
         fill_claude_desktop_card(
             meta.get_or_insert_with(ProviderMeta::default),
             request,
             api_format,
+            muxue,
         )?;
     }
     // Claude Code、Codex、Grok Build 的格式记在 meta 上：非原生格式的卡片会带「需要路由」，
@@ -728,6 +763,7 @@ fn fill_claude_desktop_card(
     meta: &mut ProviderMeta,
     request: &DeepLinkImportRequest,
     api_format: Option<ApiFormat>,
+    muxue: bool,
 ) -> Result<(), AppError> {
     let trimmed = |value: &Option<String>| {
         value
@@ -775,24 +811,44 @@ fn fill_claude_desktop_card(
     meta.api_format = format
         .native_value(&AppType::ClaudeDesktop)
         .map(str::to_string);
-    meta.claude_desktop_model_routes = DEFAULT_PROXY_ROUTES
-        .iter()
-        .map(|route| {
-            let tier = match route.env_key {
-                "ANTHROPIC_DEFAULT_SONNET_MODEL" => trimmed(&request.sonnet_model),
-                "ANTHROPIC_DEFAULT_OPUS_MODEL" => trimmed(&request.opus_model),
-                "ANTHROPIC_DEFAULT_HAIKU_MODEL" => trimmed(&request.haiku_model),
-                _ => None,
-            };
-            let upstream = tier.unwrap_or_else(|| primary.clone());
-            let mapped = ClaudeDesktopModelRoute {
-                model: upstream.clone(),
-                label_override: Some(upstream),
+    meta.claude_desktop_model_routes = if muxue {
+        [(
+            primary.clone(),
+            ClaudeDesktopModelRoute {
+                model: primary.clone(),
+                label_override: Some(primary.clone()),
                 supports_1m: None,
-            };
-            (route.route_id.to_string(), mapped)
-        })
-        .collect();
+            },
+        )]
+        .into_iter()
+        .collect()
+    } else {
+        DEFAULT_PROXY_ROUTES
+            .iter()
+            .map(|route| {
+                let upstream = match route.env_key {
+                    "ANTHROPIC_DEFAULT_SONNET_MODEL" => trimmed(&request.sonnet_model),
+                    "ANTHROPIC_DEFAULT_OPUS_MODEL" => trimmed(&request.opus_model),
+                    "ANTHROPIC_DEFAULT_HAIKU_MODEL" => trimmed(&request.haiku_model),
+                    _ => None,
+                }
+                .unwrap_or_else(|| primary.clone());
+                (
+                    route.route_id.to_string(),
+                    ClaudeDesktopModelRoute {
+                        model: upstream.clone(),
+                        label_override: Some(upstream),
+                        supports_1m: None,
+                    },
+                )
+            })
+            .collect()
+    };
+    if meta.claude_desktop_model_routes.is_empty() {
+        return Err(AppError::InvalidInput(
+            "Claude Desktop 代理模式至少需要一条模型路由".into(),
+        ));
+    }
     Ok(())
 }
 

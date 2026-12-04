@@ -3,6 +3,7 @@ import { FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { HelpTip } from "@/components/ui/help-tip";
 import { Zap } from "lucide-react";
+import { useMuxueForm } from "./MuxueFormContext";
 import { REQUIRED_LABEL } from "../BasicFormFields";
 
 interface EndpointFieldProps {
@@ -34,6 +35,7 @@ export function EndpointField({
   manageButtonLabel,
 }: EndpointFieldProps) {
   const { t } = useTranslation();
+  if (useMuxueForm()) return null;
 
   const defaultManageLabel = t("providerForm.manageAndTest", {
     defaultValue: "管理和测速",

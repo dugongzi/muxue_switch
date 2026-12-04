@@ -1,3 +1,4 @@
+import { ConnectionFields } from "./shared/MuxueFormContext";
 import { useTranslation } from "react-i18next";
 import { useState, useRef, useCallback } from "react";
 import { FormLabel } from "@/components/ui/form";
@@ -258,7 +259,7 @@ export function OpenClawFormFields({
         </p>
       </div>
 
-      {/* Base URL */}
+      <ConnectionFields>
       <div className="space-y-2">
         <FormLabel htmlFor="openclaw-baseurl">
           {t("openclaw.baseUrl", { defaultValue: "API 端点" })}
@@ -270,6 +271,8 @@ export function OpenClawFormFields({
           placeholder="https://api.example.com/v1"
         />
       </div>
+
+      </ConnectionFields>
 
       {/* API Key */}
       <ApiKeySection
