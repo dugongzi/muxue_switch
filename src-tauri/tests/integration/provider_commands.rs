@@ -168,8 +168,11 @@ fn agy_route_mode_writes_the_proxy_contract_and_restores_direct() {
     ProviderService::update(&state, AppType::Agy, None, renamed).unwrap();
     assert_eq!(std::fs::read(&config_path).unwrap(), contract_bytes);
 
-    rt.block_on(muxue_switch_lib::mode::controller::exit(&state, &AppType::Agy))
-        .expect("leave Antigravity routing mode");
+    rt.block_on(muxue_switch_lib::mode::controller::exit(
+        &state,
+        &AppType::Agy,
+    ))
+    .expect("leave Antigravity routing mode");
     let restored = read();
     assert_eq!(restored["plugins"], json!({"keep": true}));
     assert_eq!(restored["gateway"]["url"], "https://a.test");

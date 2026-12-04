@@ -3344,8 +3344,11 @@ fn migrate_storage_retargets_an_equivalent_relative_pi_symlink() {
         .join("test-skill");
     fs::create_dir_all(pi_skill.parent().expect("Pi skills directory"))
         .expect("create Pi skills directory");
-    std::os::unix::fs::symlink(Path::new("../../.muxue-switch/skills/test-skill"), &pi_skill)
-        .expect("create relative Pi symlink");
+    std::os::unix::fs::symlink(
+        Path::new("../../.muxue-switch/skills/test-skill"),
+        &pi_skill,
+    )
+    .expect("create relative Pi symlink");
 
     let result =
         SkillService::migrate_storage(&db, SkillStorageLocation::Unified).expect("migrate storage");
@@ -3725,7 +3728,8 @@ async fn update_skill_persists_relocated_source_before_metadata_rename() {
             let config_dir = home.path().join(".muxue-switch");
             fs::create_dir_all(&config_dir).expect("isolated config directory");
             // Keep Windows' legacy-HOME fallback out of this destructive test.
-            fs::File::create(config_dir.join("muxue-switch.db")).expect("isolated database sentinel");
+            fs::File::create(config_dir.join("muxue-switch.db"))
+                .expect("isolated database sentinel");
             let _home = TestHomeGuard::set(home.path());
             assert_eq!(crate::config::get_app_config_dir(), config_dir);
             let _storage = StorageLocationGuard::set(&_home, location);

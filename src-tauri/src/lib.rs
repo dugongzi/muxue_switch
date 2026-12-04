@@ -2769,7 +2769,9 @@ mod tests {
             None
         );
         assert_eq!(
-            macos_app_bundle_from_binary(Path::new("/Users/alice/demo.app/target/debug/muxue-switch")),
+            macos_app_bundle_from_binary(Path::new(
+                "/Users/alice/demo.app/target/debug/muxue-switch"
+            )),
             None
         );
     }

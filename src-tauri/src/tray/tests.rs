@@ -2262,7 +2262,10 @@ fn quit_says_the_routing_service_stops_only_while_it_is_in_use() {
         }
     };
     assert_eq!(quit_text(&zh(), false), "退出 MUXUE Switch");
-    assert_eq!(quit_text(&zh(), true), "退出 MUXUE Switch（路由服务会停止）");
+    assert_eq!(
+        quit_text(&zh(), true),
+        "退出 MUXUE Switch（路由服务会停止）"
+    );
     assert_eq!(
         quit_text(&en(), true),
         "Quit MUXUE Switch (stops the routing service)"

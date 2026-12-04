@@ -4026,7 +4026,9 @@ pub fn handle_tray_menu_event(app: &tauri::AppHandle, event_id: &str) {
             });
         }
         "open_website" => {
-            if let Err(e) = crate::host_open::open_url(app, "https://github.com/dugongzi/muxue_switch") {
+            if let Err(e) =
+                crate::host_open::open_url(app, "https://github.com/dugongzi/muxue_switch")
+            {
                 log::error!("打开项目主页失败: {e}");
             }
         }
