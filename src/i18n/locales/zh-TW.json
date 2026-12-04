@@ -1127,6 +1127,7 @@
     "portableMode": "目前為可攜版，更新需手動下載。",
     "portableUpdateHint": "可攜版：點擊上方按鈕會下載新版壓縮檔，解壓後覆蓋原本的 muxue-switch.exe 即可。設定和資料保存在使用者目錄下的 .muxue-switch，不會因覆蓋而遺失。",
     "updateAvailable": "檢測到新版本：{{version}}",
+    "manualUpdateHint": "點擊上方按鈕用瀏覽器開啟下載頁，下載後手動安裝。",
     "updateBadge": "有更新可用",
     "updateFailed": "更新安裝失敗，已嘗試開啟下載頁面。",
     "checkUpdateFailed": "檢查更新失敗，請稍後重試。",
@@ -5684,19 +5685,6 @@
       "managedHint": "帳號在授權中心管理：登出後這張卡會自動消失。"
     },
     "deleteSessionHint": "請在 DeepSeek Harness 中刪除此工作階段，以保持原生歷史記錄一致。"
-  },
-  "autoUpdate": {
-    "toggle": "自動下載更新",
-    "toggleHelp": "在背景下載新版本，下載完成後詢問是否安裝，不會未經確認就安裝。",
-    "unsupported": "可攜版和 Linux 的 deb / rpm 安裝套件不支援自動更新",
-    "readyTitle": "新版本 v{{version}} 已下載完成",
-    "readyBody": "現在安裝嗎？MUXUE Switch 會重新啟動。",
-    "readyBodyRouting": "現在安裝嗎？MUXUE Switch 會重新啟動，正在經本地路由的請求會中斷。",
-    "later": "稍後",
-    "installNow": "安裝並重新啟動",
-    "installFailed": "安裝更新失敗",
-    "downloadingInline": "正在背景下載新版本…",
-    "downloadedInline": "已下載完畢"
   },
   "unreadableEntry": {
     "title": "「{{name}}」的資料無法讀取",

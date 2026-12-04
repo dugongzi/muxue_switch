@@ -1127,6 +1127,7 @@
     "portableMode": "Portabler Modus: Updates müssen manuell heruntergeladen werden.",
     "portableUpdateHint": "Portabler Modus: Die Schaltfläche oben lädt das neue ZIP herunter. Entpacken Sie es und ersetzen Sie Ihre vorhandene muxue-switch.exe. Ihre Einstellungen und Daten liegen in .muxue-switch in Ihrem Benutzerordner und sind nicht betroffen.",
     "updateAvailable": "Neue Version verfügbar: {{version}}",
+    "manualUpdateHint": "Klicken Sie auf die Schaltfläche oben, um die Downloadseite im Browser zu öffnen, und installieren Sie sie dann manuell.",
     "updateBadge": "Update verfügbar",
     "updateFailed": "Die Update-Installation ist fehlgeschlagen, es wurde versucht, die Download-Seite zu öffnen.",
     "checkUpdateFailed": "Die Suche nach Updates ist fehlgeschlagen, bitte versuchen Sie es später erneut.",
@@ -5684,19 +5685,6 @@
       "managedHint": "Dieses Konto wird in der Kontoverwaltung verwaltet; die Karte verschwindet nach der Abmeldung."
     },
     "deleteSessionHint": "Löschen Sie diese Sitzung in DeepSeek Harness, damit der Verlauf konsistent bleibt."
-  },
-  "autoUpdate": {
-    "toggle": "Updates automatisch herunterladen",
-    "toggleHelp": "Lädt neue Versionen im Hintergrund herunter und fragt vor der Installation nach. Ohne Ihre Bestätigung wird nichts installiert.",
-    "unsupported": "Nicht verfügbar für die portable Version und Linux-deb-/rpm-Pakete",
-    "readyTitle": "v{{version}} wurde heruntergeladen",
-    "readyBody": "Jetzt installieren? MUXUE Switch wird neu gestartet.",
-    "readyBodyRouting": "Jetzt installieren? MUXUE Switch wird neu gestartet, laufende Anfragen über das lokale Routing werden abgebrochen.",
-    "later": "Später",
-    "installNow": "Installieren und neu starten",
-    "installFailed": "Update-Installation fehlgeschlagen",
-    "downloadingInline": "Neue Version wird im Hintergrund heruntergeladen…",
-    "downloadedInline": "Heruntergeladen"
   },
   "unreadableEntry": {
     "title": "„{{name}}“ kann nicht gelesen werden",

@@ -1127,6 +1127,7 @@
     "portableMode": "Portable mode: updates require manual download.",
     "portableUpdateHint": "Portable mode: the button above downloads the new zip. Extract it and replace your existing muxue-switch.exe. Your settings and data live in .muxue-switch under your user folder and are not affected.",
     "updateAvailable": "New version available: {{version}}",
+    "manualUpdateHint": "Click the button above to open the download page in your browser, then install manually.",
     "updateBadge": "Update available",
     "updateFailed": "Update installation failed, attempted to open download page.",
     "checkUpdateFailed": "Failed to check for updates, please try again later.",
@@ -5684,19 +5685,6 @@
       "managedHint": "This account is managed in the Auth Center; the card disappears after you sign out."
     },
     "deleteSessionHint": "Delete this session in DeepSeek Harness to keep its history consistent."
-  },
-  "autoUpdate": {
-    "toggle": "Download updates automatically",
-    "toggleHelp": "Downloads new versions in the background and asks before installing. Nothing is installed without your confirmation.",
-    "unsupported": "Not available for the portable build or Linux deb / rpm packages",
-    "readyTitle": "v{{version}} has been downloaded",
-    "readyBody": "Install it now? MUXUE Switch will restart.",
-    "readyBodyRouting": "Install it now? MUXUE Switch will restart, and requests in progress through local routing will be cut off.",
-    "later": "Later",
-    "installNow": "Install and restart",
-    "installFailed": "Update installation failed",
-    "downloadingInline": "Downloading the new version in the background…",
-    "downloadedInline": "Downloaded"
   },
   "unreadableEntry": {
     "title": "“{{name}}” can't be read",

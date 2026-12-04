@@ -53,7 +53,19 @@ import { DRAG_REGION_ATTR, DRAG_REGION_STYLE, isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import type { TourAnchor } from "@/components/OnboardingTour";
 import ccswitchLogo from "@/assets/icons/logo.svg";
+import muxueAiLogo from "../../../assets/partners/logos/muxueai.png";
 import { APP_DISPLAY_NAME, AppGlyph } from "./AppGlyph";
+
+function MuxueAiIcon({ className }: { className?: string }) {
+  return (
+    <img
+      src={muxueAiLogo}
+      alt=""
+      draggable={false}
+      className={cn("object-contain [clip-path:inset(5.5%_round_17%)]", className)}
+    />
+  );
+}
 
 const NO_DRAG = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
 
@@ -305,6 +317,13 @@ function MainDirectory({
 
   return (
     <>
+      <NavItem
+        collapsed={collapsed}
+        selected={view === "muxueLogin"}
+        icon={MuxueAiIcon}
+        label="MUXUEAI 登录"
+        onClick={() => onSelectPage("muxueLogin")}
+      />
       <Collapsible defaultOpen className="flex min-h-0 flex-1 flex-col">
         <CollapsibleTrigger
           aria-label={t("nav.appsGroup")}

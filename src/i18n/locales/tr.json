@@ -1127,6 +1127,7 @@
     "portableMode": "Taşınabilir mod: Güncellemeler manuel olarak indirilmeyi gerektirir.",
     "portableUpdateHint": "Taşınabilir modda yukarıdaki düğme yeni ZIP dosyasını indirir. ZIP'i açıp mevcut muxue-switch.exe dosyasını yenisiyle değiştirin. Ayarlarınız ve verileriniz kullanıcı klasörünüzdeki .muxue-switch dizininde bulunur ve etkilenmez.",
     "updateAvailable": "Yeni sürüm mevcut: {{version}}",
+    "manualUpdateHint": "Yukarıdaki düğmeye tıklayarak indirme sayfasını tarayıcıda açın, ardından manuel olarak kurun.",
     "updateBadge": "Güncelleme mevcut",
     "updateFailed": "Güncelleme yüklemesi başarısız oldu, indirme sayfası açılmaya çalışıldı.",
     "checkUpdateFailed": "Güncellemeler kontrol edilemedi. Lütfen daha sonra tekrar deneyin.",
@@ -5684,19 +5685,6 @@
       "expiryShowAll": "Her kredi grubunun son kullanma tarihini göster",
       "inTime": "{{time}}'de"
     }
-  },
-  "autoUpdate": {
-    "toggle": "Güncellemeleri otomatik indir",
-    "toggleHelp": "Yeni sürümleri arka planda indirir ve kurmadan önce sorar. Onayınız olmadan hiçbir şey kurulmaz.",
-    "unsupported": "Taşınabilir sürümde ve Linux deb / rpm paketlerinde kullanılamaz",
-    "readyTitle": "v{{version}} sürümü indirildi",
-    "readyBody": "Şimdi kurulsun mu? MUXUE Switch yeniden başlatılacak.",
-    "readyBodyRouting": "Şimdi kurulsun mu? MUXUE Switch yeniden başlatılacak ve yerel yönlendirme üzerinden devam eden istekler kesilecek.",
-    "later": "Daha sonra",
-    "installNow": "Kur ve yeniden başlat",
-    "installFailed": "Güncelleme kurulamadı",
-    "downloadingInline": "Yeni sürüm arka planda indiriliyor…",
-    "downloadedInline": "İndirildi"
   },
   "unreadableEntry": {
     "title": "“{{name}}” okunamıyor",

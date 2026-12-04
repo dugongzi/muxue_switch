@@ -1127,6 +1127,7 @@
     "portableMode": "ポータブルモード: 更新は手動ダウンロードが必要です。",
     "portableUpdateHint": "ポータブル版：上のボタンで新しい zip をダウンロードし、展開して既存の muxue-switch.exe を上書きしてください。設定とデータはユーザーフォルダの .muxue-switch に保存されており、上書きしても失われません。",
     "updateAvailable": "新しいバージョンがあります: {{version}}",
+    "manualUpdateHint": "上のボタンをクリックしてブラウザでダウンロードページを開き、手動でインストールしてください。",
     "updateBadge": "更新あり",
     "updateFailed": "更新のインストールに失敗しました。ダウンロードページを開こうとしました。",
     "checkUpdateFailed": "更新の確認に失敗しました。時間をおいて再試行してください。",
@@ -5684,19 +5685,6 @@
       "managedHint": "アカウントは認証センターで管理します。ログアウトするとこのカードは自動で消えます。"
     },
     "deleteSessionHint": "履歴の整合性を保つため、DeepSeek Harness でこのセッションを削除してください。"
-  },
-  "autoUpdate": {
-    "toggle": "アップデートを自動でダウンロード",
-    "toggleHelp": "新しいバージョンをバックグラウンドでダウンロードし、インストール前に確認します。確認なしにインストールすることはありません。",
-    "unsupported": "ポータブル版と Linux の deb / rpm パッケージでは利用できません",
-    "readyTitle": "新しいバージョン v{{version}} のダウンロードが完了しました",
-    "readyBody": "今すぐインストールしますか？MUXUE Switch が再起動します。",
-    "readyBodyRouting": "今すぐインストールしますか？MUXUE Switch が再起動し、ローカルルーティングを経由中のリクエストは中断されます。",
-    "later": "後で",
-    "installNow": "インストールして再起動",
-    "installFailed": "アップデートのインストールに失敗しました",
-    "downloadingInline": "新しいバージョンをバックグラウンドでダウンロード中…",
-    "downloadedInline": "ダウンロード完了"
   },
   "unreadableEntry": {
     "title": "「{{name}}」のデータを読み取れません",

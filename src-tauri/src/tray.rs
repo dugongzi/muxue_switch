@@ -84,8 +84,6 @@ pub struct TrayTexts {
     pub quit: &'static str,
     /// 有应用在用路由服务时的「退出」：写明后果（客户端指回直连、路由服务停止，下次打开自动接回）。
     pub quit_stops_routing: &'static str,
-    /// 自动更新已下好新版本时的菜单项：`{version}`
-    pub install_update: &'static str,
     pub projects_label: &'static str,
     pub no_project_label: &'static str,
     pub header_direct: &'static str,
@@ -220,7 +218,6 @@ impl TrayTexts {
                 lightweight_mode: "Lightweight mode",
                 quit: "Quit MUXUE Switch",
                 quit_stops_routing: "Quit MUXUE Switch (stops the routing service)",
-                install_update: "Restart to update to v{version}",
                 projects_label: "Projects",
                 no_project_label: "No project",
                 header_direct: "Direct",
@@ -290,7 +287,6 @@ impl TrayTexts {
                 lightweight_mode: "경량 모드",
                 quit: "MUXUE Switch 종료",
                 quit_stops_routing: "MUXUE Switch 종료 (라우팅 서비스 중지)",
-                install_update: "재시작하여 v{version}(으)로 업데이트",
                 projects_label: "프로젝트",
                 no_project_label: "프로젝트 없음",
                 header_direct: "직접 연결",
@@ -358,7 +354,6 @@ impl TrayTexts {
                 lightweight_mode: "Lightweight-Modus",
                 quit: "MUXUE Switch beenden",
                 quit_stops_routing: "MUXUE Switch beenden (Routing-Dienst wird gestoppt)",
-                install_update: "Neu starten und auf v{version} aktualisieren",
                 projects_label: "Projekte",
                 no_project_label: "Kein Projekt",
                 header_direct: "Direkt",
@@ -428,7 +423,6 @@ impl TrayTexts {
                 lightweight_mode: "Облегчённый режим",
                 quit: "Выйти из MUXUE Switch",
                 quit_stops_routing: "Выйти из MUXUE Switch (служба маршрутизации остановится)",
-                install_update: "Перезапустить и обновить до v{version}",
                 projects_label: "Проекты",
                 no_project_label: "Без проекта",
                 header_direct: "Напрямую",
@@ -496,7 +490,6 @@ impl TrayTexts {
                 lightweight_mode: "Hafif mod",
                 quit: "MUXUE Switch'ten çık",
                 quit_stops_routing: "MUXUE Switch'ten çık (yönlendirme hizmeti durur)",
-                install_update: "Yeniden başlat ve v{version} sürümüne güncelle",
                 projects_label: "Projeler",
                 no_project_label: "Proje yok",
                 header_direct: "Doğrudan",
@@ -564,7 +557,6 @@ impl TrayTexts {
                 lightweight_mode: "軽量モード",
                 quit: "MUXUE Switch を終了",
                 quit_stops_routing: "MUXUE Switch を終了（ルーティングサービスが停止します）",
-                install_update: "再起動して v{version} に更新",
                 projects_label: "プロジェクト",
                 no_project_label: "プロジェクトを使用しない",
                 header_direct: "直接接続",
@@ -634,7 +626,6 @@ impl TrayTexts {
                 lightweight_mode: "輕量模式",
                 quit: "退出 MUXUE Switch",
                 quit_stops_routing: "退出 MUXUE Switch（路由服務會停止）",
-                install_update: "重新啟動並更新到 v{version}",
                 projects_label: "專案",
                 no_project_label: "不使用專案",
                 header_direct: "直連",
@@ -702,7 +693,6 @@ impl TrayTexts {
                 lightweight_mode: "轻量模式",
                 quit: "退出 MUXUE Switch",
                 quit_stops_routing: "退出 MUXUE Switch（路由服务会停止）",
-                install_update: "重启并更新到 v{version}",
                 projects_label: "项目",
                 no_project_label: "不使用项目",
                 header_direct: "直连",
@@ -2281,8 +2271,6 @@ struct MenuStatus {
     problems: Vec<TrayProblem>,
     feedback: Option<TrayFeedback>,
     routing_in_use: bool,
-    /// 自动更新已下好、待安装的版本。
-    update_ready: Option<String>,
     /// 授权中心切号或代理令牌失效也会改变副标题，不能只比较路由状态。
     provider_hints: Vec<(AppType, String, Option<String>)>,
     /// 客户端在外部添加 / 移除供应商或配置损坏时，原生菜单的勾选和可点击状态要更新。
@@ -2374,8 +2362,7 @@ fn problem_text(texts: &TrayTexts, problem: &TrayProblem) -> String {
     }
 }
 
-/// 托盘 / 面板里「重启并更新」的事件 id。
-const INSTALL_UPDATE_ID: &str = "app_update:install";
+/// 托盘的「需要处理」项对应的导航 id。
 fn problem_id(problem: &TrayProblem) -> String {
     match problem {
         TrayProblem::ServiceDown { .. } => "nav:settings:routing".to_string(),
@@ -2704,12 +2691,6 @@ fn build_menu_model(
 
     // 窗口找不回来时托盘是唯一入口，「打开 MUXUE Switch」一直放在最上面。
     menu.push(TrayEntry::item("show_main", texts.show_main));
-    if let Some(version) = &status.update_ready {
-        menu.push(TrayEntry::item(
-            INSTALL_UPDATE_ID,
-            fill(texts.install_update, &[("version", version)]),
-        ));
-    }
     menu.push(TrayEntry::Separator);
 
     if !apps.is_empty() {
@@ -2788,7 +2769,6 @@ fn collect_status(
         problems,
         feedback: current_feedback(),
         routing_in_use: routing_in_use(app_state),
-        update_ready: crate::app_update::ready().map(|ready| ready.version),
         provider_hints: snapshots
             .iter()
             .flat_map(|snapshot| {
@@ -2835,8 +2815,6 @@ pub(crate) fn routing_in_use(app_state: &AppState) -> bool {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PanelModel {
-    /// 自动更新已下好新版本：点了重启安装。
-    pub update: Option<PanelLink>,
     pub problems: Vec<PanelLink>,
     pub feedback: Option<String>,
     pub apps: Vec<PanelApp>,
@@ -3133,10 +3111,6 @@ pub(crate) fn collect_panel_model(app_state: &AppState) -> Result<PanelModel, Ap
     }
 
     Ok(PanelModel {
-        update: status.update_ready.as_ref().map(|version| PanelLink {
-            id: INSTALL_UPDATE_ID.to_string(),
-            text: fill(texts.install_update, &[("version", version)]),
-        }),
         problems: status
             .problems
             .iter()
@@ -4005,26 +3979,6 @@ pub fn handle_tray_menu_event(app: &tauri::AppHandle, event_id: &str) {
 
     match event_id {
         "show_main" => show_main_window(app),
-        INSTALL_UPDATE_ID => {
-            // 弹窗或关于页已经在装了：这次点击什么都不做
-            if crate::app_update::is_installing() {
-                return;
-            }
-            let app = app.clone();
-            tauri::async_runtime::spawn(async move {
-                if let Err(e) = crate::commands::install_update_and_restart(app.clone()).await {
-                    log::error!("托盘安装更新失败: {e}");
-                    // 失败原因只有主界面能说清：打开关于页，用户在那里重试会看到报错
-                    navigate(
-                        &app,
-                        TrayNavigation {
-                            section: Some("about".to_string()),
-                            ..Default::default()
-                        },
-                    );
-                }
-            });
-        }
         "open_website" => {
             if let Err(e) =
                 crate::host_open::open_url(app, "https://github.com/dugongzi/muxue_switch")
