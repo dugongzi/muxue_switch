@@ -446,7 +446,9 @@ describe("release workflow contracts", () => {
     expect(prepareStep.run).toContain("codesign --force --deep --sign -");
     expect(prepareStep.run).toContain("create-dmg");
     expect(verifyStep.run).toContain("hdiutil verify");
-    expect(verifyStep.run).toContain("lipo -verify_arch arm64 x86_64");
+    expect(verifyStep.run).toContain(
+      'lipo "$app/Contents/MacOS/$executable" -verify_arch arm64 x86_64',
+    );
     expect(verifyStep.run).toContain("codesign --verify --deep --strict");
     expect(macUpload.with?.path).toBe("release-assets/*-macOS.dmg");
     expect(releaseUpload.with?.files).toBe("release-assets/*");
