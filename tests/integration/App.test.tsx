@@ -268,7 +268,9 @@ describe("App integration with MSW", () => {
     server.use(
       http.post("http://tauri.local/muxue_login_profile", profile),
       http.post("http://tauri.local/muxue_recharge_open", recharge),
-      http.post("http://tauri.local/muxue_model_catalog", () => HttpResponse.json([])),
+      http.post("http://tauri.local/muxue_model_catalog", () =>
+        HttpResponse.json([]),
+      ),
       http.post("http://tauri.local/open_external", async ({ request }) => {
         external(await request.json());
         return HttpResponse.json(null);
@@ -276,12 +278,16 @@ describe("App integration with MSW", () => {
     );
     const { default: App } = await import("@/App");
     renderApp(App);
-    const tutorial = await screen.findByRole("button", { name: "recharge.tutorial" });
+    const tutorial = await screen.findByRole("button", {
+      name: "recharge.tutorial",
+    });
     const reads = profile.mock.calls.length;
     fireEvent.click(tutorial);
-    await waitFor(() => expect(external).toHaveBeenCalledWith({
-      url: "https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#",
-    }));
+    await waitFor(() =>
+      expect(external).toHaveBeenCalledWith({
+        url: "https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#",
+      }),
+    );
     expect(external).toHaveBeenCalledTimes(1);
     expect(profile).toHaveBeenCalledTimes(reads);
     expect(recharge).not.toHaveBeenCalled();
@@ -292,7 +298,9 @@ describe("App integration with MSW", () => {
     let balance = 12;
     const profile = vi.fn(() => HttpResponse.json({ userId: 42, balance }));
     let finishOpen!: () => void;
-    const pending = new Promise<void>((resolve) => { finishOpen = resolve; });
+    const pending = new Promise<void>((resolve) => {
+      finishOpen = resolve;
+    });
     const open = vi.fn(async () => {
       await pending;
       return HttpResponse.json(null);
@@ -300,13 +308,17 @@ describe("App integration with MSW", () => {
     server.use(
       http.post("http://tauri.local/muxue_login_profile", profile),
       http.post("http://tauri.local/muxue_recharge_open", open),
-      http.post("http://tauri.local/muxue_model_catalog", () => HttpResponse.json([])),
+      http.post("http://tauri.local/muxue_model_catalog", () =>
+        HttpResponse.json([]),
+      ),
     );
     const { default: App } = await import("@/App");
     renderApp(App);
     expect(await screen.findByText("$12.00")).toBeVisible();
     const wallet = screen.getByRole("button", { name: "recharge.action" });
-    const refresh = screen.getByRole("button", { name: "recharge.refreshBalance" });
+    const refresh = screen.getByRole("button", {
+      name: "recharge.refreshBalance",
+    });
     expect(refresh.parentElement?.closest("button")).toBeNull();
     expect(wallet.parentElement?.closest("button")).toBeNull();
     const reads = profile.mock.calls.length;
@@ -325,7 +337,9 @@ describe("App integration with MSW", () => {
     emitTauriEvent("muxue-recharge-refresh", null);
     expect(await screen.findByText("$15.00")).toBeVisible();
     let finishRefresh!: () => void;
-    const refreshing = new Promise<void>((resolve) => { finishRefresh = resolve; });
+    const refreshing = new Promise<void>((resolve) => {
+      finishRefresh = resolve;
+    });
     const failedRead = vi.fn(async () => {
       await refreshing;
       return HttpResponse.error();
@@ -343,12 +357,20 @@ describe("App integration with MSW", () => {
     }
     expect(await screen.findByText("recharge.balanceError")).toBeVisible();
     expect(open).toHaveBeenCalledTimes(1);
-    const retry = screen.getByRole("button", { name: "recharge.refreshBalance" });
+    const retry = screen.getByRole("button", {
+      name: "recharge.refreshBalance",
+    });
     expect(screen.queryByText("$15.00")).toBeNull();
     expect(screen.queryByText("登录沐雪")).toBeNull();
-    server.use(http.post("http://tauri.local/muxue_login_profile", () => HttpResponse.json(null)));
+    server.use(
+      http.post("http://tauri.local/muxue_login_profile", () =>
+        HttpResponse.json(null),
+      ),
+    );
     fireEvent.click(retry);
-    expect(await screen.findByRole("button", { name: "登录沐雪" })).toBeVisible();
+    expect(
+      await screen.findByRole("button", { name: "登录沐雪" }),
+    ).toBeVisible();
   }, 30000);
 
   async function renderMuxueResult() {

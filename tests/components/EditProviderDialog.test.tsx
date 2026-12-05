@@ -282,12 +282,30 @@ describe("EditProviderDialog", () => {
   it.each(["codex", "openclaw", "hermes"] as const)(
     "opens a %s draft without reading current, live, or projection",
     async (appId) => {
-      const provider: Provider = { id: "draft", name: "Draft", settingsConfig: { sample: true } };
+      const provider: Provider = {
+        id: "draft",
+        name: "Draft",
+        settingsConfig: { sample: true },
+      };
       const onSubmit = vi.fn();
       const onOpenChange = vi.fn();
-      render(<EditProviderDialog open draftMode isCurrent appId={appId} provider={provider} onSubmit={onSubmit} onOpenChange={onOpenChange} />);
-      expect(screen.getByTestId("settings-config")).toHaveTextContent('{"sample":true}');
-      expect(screen.queryByText(/provider\.editCurrentNotice/)).not.toBeInTheDocument();
+      render(
+        <EditProviderDialog
+          open
+          draftMode
+          isCurrent
+          appId={appId}
+          provider={provider}
+          onSubmit={onSubmit}
+          onOpenChange={onOpenChange}
+        />,
+      );
+      expect(screen.getByTestId("settings-config")).toHaveTextContent(
+        '{"sample":true}',
+      );
+      expect(
+        screen.queryByText(/provider\.editCurrentNotice/),
+      ).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "common.save" }));
       await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
       expect(onSubmit).toHaveBeenCalledWith(
@@ -300,7 +318,8 @@ describe("EditProviderDialog", () => {
           }),
         }),
       );
-      for (const read of Object.values(apiMocks)) expect(read).not.toHaveBeenCalled();
+      for (const read of Object.values(apiMocks))
+        expect(read).not.toHaveBeenCalled();
     },
   );
 

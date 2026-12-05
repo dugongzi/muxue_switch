@@ -64,19 +64,22 @@ pub async fn check_latest(current: &str) -> Result<Option<AppUpdateInfo>, String
 
 /// `latest` 是否比 `current` 新。
 fn is_newer(latest: &str, current: &str) -> bool {
-    version_key(latest) > version_key(current)
+    match (parse_version(latest), parse_version(current)) {
+        (Some(latest), Some(current)) => latest.cmp_precedence(&current).is_gt(),
+        _ => false,
+    }
 }
 
-/// 版本号转成可比较的数值序列：容忍前缀 `v`、预发布/构建后缀（`-beta.1`、`+build`）。
-fn version_key(raw: &str) -> Vec<u64> {
-    raw.trim()
-        .trim_start_matches('v')
-        .split(|c| c == '-' || c == '+')
-        .next()
-        .unwrap_or("")
-        .split('.')
-        .map(|part| part.parse::<u64>().unwrap_or(0))
-        .collect()
+/// 兼容 `v` 前缀及省略次版本号或修订号的写法，保留预发布和构建后缀。
+fn parse_version(raw: &str) -> Option<semver::Version> {
+    let raw = raw.trim().trim_start_matches('v');
+    let (core, suffix) = raw.split_at(raw.find(['-', '+']).unwrap_or(raw.len()));
+    match core.split('.').count() {
+        1 => semver::Version::parse(&format!("{core}.0.0{suffix}")),
+        2 => semver::Version::parse(&format!("{core}.0{suffix}")),
+        _ => semver::Version::parse(raw),
+    }
+    .ok()
 }
 
 #[cfg(test)]
@@ -90,6 +93,9 @@ mod tests {
         assert!(is_newer("4.1", "4.0.9"));
         assert!(is_newer("5.0.0", "4.9.9"));
         assert!(is_newer("4.1.0", "4.1.0-beta.1"));
+        assert!(!is_newer("4.1.0-beta.1", "4.1.0"));
+        assert!(is_newer(" v4.1-beta.10 ", "4.1.0-beta.2"));
+        assert!(!is_newer("4.1.0+build.2", "4.1+build.1"));
         assert!(!is_newer("4.0.47", "4.0.47"));
         assert!(!is_newer("4.0.46", "4.0.47"));
         assert!(!is_newer("4.0.47", "v4.1.0"));

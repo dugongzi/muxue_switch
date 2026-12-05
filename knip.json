@@ -1,5 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/recharge.tsx",
+    "src-tauri/src/commands/muxue_login.js",
+    "src-tauri/src/commands/muxue_recharge_refresh.js"
+  ],
   "ignoreExportsUsedInFile": true,
   "ignore": ["src/components/ui/**"],
   "ignoreDependencies": ["@vitest/coverage-v8"]

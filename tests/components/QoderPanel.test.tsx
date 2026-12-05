@@ -584,7 +584,9 @@ describe("Qoder model management", () => {
       });
       loginProgress[app] = { complete: true, accountId: "added" };
       await screen.findByText("Added account", {}, { timeout: 4000 });
-      expect(screen.getByRole("heading", { name: "providerPreset.label" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "providerPreset.label" }),
+      ).toBeInTheDocument();
       expect(authState[app].currentAccountId).toBe("existing");
       expect(authState[app].accounts).toHaveLength(3);
       expect(state[app].currentModel).toBe("native/model-one");

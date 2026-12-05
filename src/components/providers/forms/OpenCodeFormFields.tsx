@@ -755,18 +755,17 @@ export function OpenCodeFormFields({
       />
 
       <ConnectionFields>
-      <div className="space-y-2">
-        <FormLabel htmlFor="opencode-baseurl">
-          {t("opencode.baseUrl", { defaultValue: "Base URL" })}
-        </FormLabel>
-        <ImeSafeInput
-          id="opencode-baseurl"
-          value={baseUrl}
-          onValueChange={onBaseUrlChange}
-          placeholder="https://api.example.com/v1"
-        />
-      </div>
-
+        <div className="space-y-2">
+          <FormLabel htmlFor="opencode-baseurl">
+            {t("opencode.baseUrl", { defaultValue: "Base URL" })}
+          </FormLabel>
+          <ImeSafeInput
+            id="opencode-baseurl"
+            value={baseUrl}
+            onValueChange={onBaseUrlChange}
+            placeholder="https://api.example.com/v1"
+          />
+        </div>
       </ConnectionFields>
 
       <RequestHeadersEditor

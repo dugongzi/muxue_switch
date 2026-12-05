@@ -12,7 +12,9 @@ describe("rebaseOpenClawSuggestedDefaults", () => {
           primary: "original/anthropic/claude-opus-5.5",
           fallbacks: ["original/anthropic/claude-sonnet-5.5"],
         },
-        modelCatalog: { "original/anthropic/claude-sonnet-5.5": { alias: "Sonnet" } },
+        modelCatalog: {
+          "original/anthropic/claude-sonnet-5.5": { alias: "Sonnet" },
+        },
       },
     };
 

@@ -394,7 +394,9 @@ function CodexConfigEditorWithName({
 
 export function ProviderForm(props: ProviderFormProps) {
   return (
-    <MuxueFormContext.Provider value={Boolean(props.initialData?.meta?.muxueEndpoint)}>
+    <MuxueFormContext.Provider
+      value={Boolean(props.initialData?.meta?.muxueEndpoint)}
+    >
       <AppProviderForm {...props} />
     </MuxueFormContext.Provider>
   );

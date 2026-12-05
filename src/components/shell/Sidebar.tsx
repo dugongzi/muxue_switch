@@ -62,7 +62,10 @@ function MuxueAiIcon({ className }: { className?: string }) {
       src={muxueAiLogo}
       alt=""
       draggable={false}
-      className={cn("object-contain [clip-path:inset(5.5%_round_17%)]", className)}
+      className={cn(
+        "object-contain [clip-path:inset(5.5%_round_17%)]",
+        className,
+      )}
     />
   );
 }
@@ -321,7 +324,7 @@ function MainDirectory({
         collapsed={collapsed}
         selected={view === "muxueLogin"}
         icon={MuxueAiIcon}
-        label="MUXUEAI 登录"
+        label={t("muxue.sidebarLogin", "MUXUEAI 登录")}
         onClick={() => onSelectPage("muxueLogin")}
       />
       <Collapsible defaultOpen className="flex min-h-0 flex-1 flex-col">

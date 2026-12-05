@@ -245,28 +245,27 @@ export function HermesFormFields({
       </div>
 
       <ConnectionFields>
-      <div className="space-y-2">
-        <FormLabel htmlFor="hermes-baseurl">
-          {t("hermes.form.baseUrl", { defaultValue: "API 端点" })}
-        </FormLabel>
-        <ImeSafeInput
-          id="hermes-baseurl"
-          value={baseUrl}
-          onValueChange={onBaseUrlChange}
-          onBlur={() => setBaseUrlTouched(true)}
-          placeholder="https://api.example.com/v1"
-          aria-invalid={showBaseUrlError}
-          className={
-            showBaseUrlError
-              ? "border-destructive focus-visible:ring-destructive"
-              : undefined
-          }
-        />
-        {showBaseUrlError && (
-          <p className="text-xs text-destructive">{baseUrlErrorMessage}</p>
-        )}
-      </div>
-
+        <div className="space-y-2">
+          <FormLabel htmlFor="hermes-baseurl">
+            {t("hermes.form.baseUrl", { defaultValue: "API 端点" })}
+          </FormLabel>
+          <ImeSafeInput
+            id="hermes-baseurl"
+            value={baseUrl}
+            onValueChange={onBaseUrlChange}
+            onBlur={() => setBaseUrlTouched(true)}
+            placeholder="https://api.example.com/v1"
+            aria-invalid={showBaseUrlError}
+            className={
+              showBaseUrlError
+                ? "border-destructive focus-visible:ring-destructive"
+                : undefined
+            }
+          />
+          {showBaseUrlError && (
+            <p className="text-xs text-destructive">{baseUrlErrorMessage}</p>
+          )}
+        </div>
       </ConnectionFields>
 
       <ApiKeySection

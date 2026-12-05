@@ -87,7 +87,9 @@ describe("Pi provider presets", () => {
   });
 
   it("keeps Pi's model-catalog GPT-5.6 Sol context value", () => {
-    expect(piModelCatalog["openai/gpt-5.6-sol"].capabilities.contextWindow).toBe(272_000);
+    expect(
+      piModelCatalog["openai/gpt-5.6-sol"].capabilities.contextWindow,
+    ).toBe(272_000);
   });
 
   // #7859: 官方 V4.1 Flash 识图；2026-10-25 起官方预设只留 Flash

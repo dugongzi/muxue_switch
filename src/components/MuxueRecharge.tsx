@@ -12,7 +12,10 @@ export function MuxueRecharge() {
         </a>
       </Button>
       <Button asChild variant="outline">
-        <a href="https://www.yuque.com/ababa-haoqq/ykpku4/tgnr1zsnpleavhoz?singleDoc" rel="noreferrer">
+        <a
+          href="https://www.yuque.com/ababa-haoqq/ykpku4/tgnr1zsnpleavhoz?singleDoc"
+          rel="noreferrer"
+        >
           {t("recharge.backup")}
         </a>
       </Button>

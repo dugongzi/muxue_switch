@@ -260,18 +260,17 @@ export function OpenClawFormFields({
       </div>
 
       <ConnectionFields>
-      <div className="space-y-2">
-        <FormLabel htmlFor="openclaw-baseurl">
-          {t("openclaw.baseUrl", { defaultValue: "API 端点" })}
-        </FormLabel>
-        <ImeSafeInput
-          id="openclaw-baseurl"
-          value={baseUrl}
-          onValueChange={onBaseUrlChange}
-          placeholder="https://api.example.com/v1"
-        />
-      </div>
-
+        <div className="space-y-2">
+          <FormLabel htmlFor="openclaw-baseurl">
+            {t("openclaw.baseUrl", { defaultValue: "API 端点" })}
+          </FormLabel>
+          <ImeSafeInput
+            id="openclaw-baseurl"
+            value={baseUrl}
+            onValueChange={onBaseUrlChange}
+            placeholder="https://api.example.com/v1"
+          />
+        </div>
       </ConnectionFields>
 
       {/* API Key */}

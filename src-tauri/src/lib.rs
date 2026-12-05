@@ -1573,7 +1573,6 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::muxue_login_profile,
-            commands::muxue_login_status,
             commands::muxue_login_clear,
             commands::muxue_login_open,
             commands::muxue_recharge_open,
@@ -1628,7 +1627,6 @@ pub fn run() {
             commands::set_log_config,
             commands::restart_app,
             commands::check_app_update,
-            commands::check_app_update_available,
             commands::is_portable_mode,
             commands::copy_text_to_clipboard,
             commands::list_installed_plugins,

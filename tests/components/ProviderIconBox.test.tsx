@@ -7,7 +7,9 @@ import { iconMetadata } from "@/icons/extracted/metadata";
 
 describe("ProviderIconBox", () => {
   it("lets icons with their own solid background fill the box", () => {
-    const { container } = render(<ProviderIconBox icon="astron" name="Astron" />);
+    const { container } = render(
+      <ProviderIconBox icon="astron" name="Astron" />,
+    );
     const box = container.firstElementChild as HTMLElement;
     const img = box.querySelector("img") as HTMLImageElement;
 
@@ -30,7 +32,9 @@ describe("ProviderIconBox", () => {
   });
 
   it("renders saved cards with a retired icon using their own initials", () => {
-    const { getByTitle } = render(<ProviderIconBox icon="removed-relay-icon" name="My Relay" />);
+    const { getByTitle } = render(
+      <ProviderIconBox icon="removed-relay-icon" name="My Relay" />,
+    );
     expect(getByTitle("My Relay")).toHaveTextContent("MR");
   });
 

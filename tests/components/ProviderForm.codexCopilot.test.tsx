@@ -375,9 +375,7 @@ describe("Codex Copilot provider form", () => {
     });
 
     const previousRequests = requests.length;
-    fireEvent.click(
-      screen.getByRole("button", { name: /DeepSeek/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /DeepSeek/ }));
     await waitFor(() => {
       expect(requests.length).toBeGreaterThan(previousRequests);
       expect(onEditorBaseChange.mock.lastCall?.[0]).not.toBeNull();

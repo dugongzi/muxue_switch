@@ -188,7 +188,7 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
               className="gap-2 bg-warning text-white hover:bg-warning"
             >
               <Download className="h-4 w-4" />
-              {t("dbUpgrade.downloadNewVersion", "去下载新版本")}
+              {t("dbUpgrade.openReleases")}
             </Button>
           )}
 
@@ -196,7 +196,9 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
             <Button
               variant="outline"
               className="gap-2"
-              onClick={() => void invoke("open_external", { url: UPDATE_SITE_URL })}
+              onClick={() =>
+                void invoke("open_external", { url: UPDATE_SITE_URL })
+              }
             >
               <ExternalLink className="h-4 w-4" />
               {t("dbUpgrade.openReleases", "打开发布页")}

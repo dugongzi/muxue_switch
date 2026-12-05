@@ -105,9 +105,9 @@ describe("collapsed sidebar width across densities", () => {
     const nav = screen.getByRole("navigation", { name: "nav.mainLabel" });
     expect(nav).toHaveStyle({ width: "52px" });
 
-    expect(within(nav).getByRole("button", { name: "Claude Code" })).toHaveClass(
-      "w-rail-item",
-    );
+    expect(
+      within(nav).getByRole("button", { name: "Claude Code" }),
+    ).toHaveClass("w-rail-item");
 
     act(() => {
       setDensity("comfortable");

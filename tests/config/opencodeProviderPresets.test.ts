@@ -166,8 +166,6 @@ describe("OpenCode preset reasoning flags", () => {
       }
     }
   });
-
-
 });
 
 describe("OpenCode preset model limits", () => {

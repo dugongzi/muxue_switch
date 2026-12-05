@@ -1,4 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, LoaderCircle, Plus } from "lucide-react";
@@ -53,6 +54,7 @@ export function MuxueModels({
   canEditProvider: (app: AppId) => boolean;
   onEditProvider: (app: AppId, providerId: string) => void;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("vendor");
@@ -186,7 +188,8 @@ export function MuxueModels({
       }
     } finally {
       busy.current = false;
-      if (mounted.current && previewSession.current === session) setSaving(false);
+      if (mounted.current && previewSession.current === session)
+        setSaving(false);
     }
   }
 
@@ -199,7 +202,8 @@ export function MuxueModels({
       await loadCandidates(draft.id);
     } finally {
       busy.current = false;
-      if (mounted.current && previewSession.current === session) setSaving(false);
+      if (mounted.current && previewSession.current === session)
+        setSaving(false);
     }
   }
 
@@ -224,7 +228,8 @@ export function MuxueModels({
       }
     } finally {
       busy.current = false;
-      if (mounted.current && previewSession.current === session) setSaving(false);
+      if (mounted.current && previewSession.current === session)
+        setSaving(false);
     }
   }
 
@@ -256,7 +261,9 @@ export function MuxueModels({
         provider,
       });
       if (!mounted.current || previewSession.current !== session) return;
-      void queryClient.invalidateQueries({ queryKey: ["providers", current.app] });
+      void queryClient.invalidateQueries({
+        queryKey: ["providers", current.app],
+      });
       setSuccesses((items) => [
         ...items.filter((item) => item.app !== current.app),
         { app: current.app, providerId },
@@ -275,7 +282,9 @@ export function MuxueModels({
         } else {
           setSelectedApps(remaining);
           setOpen(true);
-          toast.success(`${getAppLabel(current.app)}配置已添加，请继续逐个编辑所选应用`);
+          toast.success(
+            `${getAppLabel(current.app)}配置已添加，请继续逐个编辑所选应用`,
+          );
         }
       }
       setPreviewError(undefined);
@@ -287,7 +296,8 @@ export function MuxueModels({
       throw error;
     } finally {
       busy.current = false;
-      if (mounted.current && previewSession.current === session) setSaving(false);
+      if (mounted.current && previewSession.current === session)
+        setSaving(false);
     }
   }
 
@@ -340,8 +350,12 @@ export function MuxueModels({
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">沐雪模型</h2>
-          <p className="text-sm text-fg-3">创建模型 Key，并添加到兼容应用。</p>
+          <h2 className="text-lg font-semibold">
+            {t("muxue.models", "沐雪模型")}
+          </h2>
+          <p className="text-sm text-fg-3">
+            {t("muxue.intro", "创建模型 Key，并添加到兼容应用。")}
+          </p>
         </div>
         <Button
           disabled={!visible}
@@ -352,20 +366,25 @@ export function MuxueModels({
           ) : (
             <>
               <Plus size={16} />
-              新建模型
+              {t("muxue.newModel", "新建模型")}
             </>
           )}
         </Button>
       </div>
       {draft && !open && (
-        <p className="text-sm text-fg-3">Key 已保留，可稍后继续配置。</p>
+        <p className="text-sm text-fg-3">
+          {t("muxue.savedKey", "Key 已保留，可稍后继续配置。")}
+        </p>
       )}
       {successes.map(({ app, providerId }) => (
         <div
           key={app}
           className="flex items-center justify-between gap-3 rounded-control border border-border p-3 text-sm"
         >
-          <span>{getAppLabel(app)}：已添加，尚未启用</span>
+          <span>
+            {getAppLabel(app)}
+            {t("muxue.inactive", "：已添加，尚未启用")}
+          </span>
           {canEditProvider(app) && (
             <Button
               size="sm"
@@ -374,13 +393,19 @@ export function MuxueModels({
                 onEditProvider(app, providerId);
               }}
             >
-              编辑供应商
+              {t("provider.editProvider", "编辑供应商")}
             </Button>
           )}
         </div>
       ))}
       {editing && (
-        <Suspense fallback={<p role="status">正在打开供应商编辑器…</p>}>
+        <Suspense
+          fallback={
+            <p role="status">
+              {t("muxue.openingEditor", "正在打开供应商编辑器…")}
+            </p>
+          }
+        >
           <EditProviderDialog
             key={`${editing.draftId}:${editing.app}`}
             open
@@ -412,14 +437,14 @@ export function MuxueModels({
             {step === "vendor" &&
               (catalog.isFetching ? (
                 <p role="status" className="text-sm text-fg-3">
-                  正在读取可用供应商…
+                  {t("muxue.loadingProviders", "正在读取可用供应商…")}
                 </p>
               ) : catalog.isError ? (
                 <Button
                   variant="outline"
                   onClick={() => void catalog.refetch()}
                 >
-                  重新读取供应商
+                  {t("muxue.retryProviders", "重新读取供应商")}
                 </Button>
               ) : vendors.size ? (
                 [...vendors].map(([key, items]) =>
@@ -436,7 +461,9 @@ export function MuxueModels({
                   ),
                 )
               ) : (
-                <p className="text-sm text-fg-3">当前账号没有可用模型。</p>
+                <p className="text-sm text-fg-3">
+                  {t("muxue.noModels", "当前账号没有可用模型。")}
+                </p>
               ))}
             {step === "group" &&
               groups.map((item) =>
@@ -494,57 +521,78 @@ export function MuxueModels({
                 {!draft?.apps &&
                   (candidateError !== undefined ? (
                     <p role="alert" className="break-words text-sm text-danger">
-                      读取兼容应用失败（{candidateError}）
+                      {t("muxue.appsError", "读取兼容应用失败")}（
+                      {candidateError}）
                     </p>
                   ) : (
                     <p role="status" className="text-sm text-fg-3">
-                      正在读取兼容应用…
+                      {t("muxue.loadingApps", "正在读取兼容应用…")}
                     </p>
                   ))}
                 {draft?.apps?.length === 0 && (
-                  <p className="text-sm text-fg-3">没有兼容此模型的应用。</p>
+                  <p className="text-sm text-fg-3">
+                    {t("muxue.noApps", "没有兼容此模型的应用。")}
+                  </p>
                 )}
                 {editingApps
-                    ? draft?.apps?.map((app) => (
-                        <label
-                          key={app.id}
-                          className="flex items-center gap-3 rounded-control border border-border px-3 py-2.5 text-sm"
-                        >
-                          <input
-                            type="checkbox"
-                            disabled={saving}
-                            checked={selectedApps.includes(app.id)}
-                            onChange={(event) =>
-                              setSelectedApps(
-                                event.target.checked
-                                  ? [...selectedApps, app.id]
-                                  : selectedApps.filter((id) => id !== app.id),
-                              )
-                            }
-                          />
-                          <span className="flex-1">{getAppLabel(app.id)}</span>
-                          <span className="text-xs text-fg-3">
-                            {app.requiresProxy ? "需本地路由" : "直连"}
-                          </span>
-                        </label>
-                      ))
-                    : selected.map((app) => (
-                        <div
-                          key={app.id}
-                          className="flex items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5 text-sm"
-                        >
-                          <span>{getAppLabel(app.id)}</span>
-                          <span className="text-xs text-fg-3">
-                            {app.requiresProxy ? "需本地路由" : "直连"}
-                          </span>
-                        </div>
-                      ))}
-                <p className="text-xs text-fg-3">多选应用会按列表顺序逐个打开同一个编辑器；保存成功后不会再次添加已完成应用。</p>
-                {expired && <p role="alert" className="text-sm text-danger">草稿已失效，请重新创建模型 Key。</p>}
-                {previewError && !expired && <p role="alert" className="break-words text-sm text-danger">{previewError}</p>}
-                {successes.filter(({ app }) => completedApps.has(app)).map(({ app }) => (
-                  <p key={app} className="text-sm text-success-text">{getAppLabel(app)}：已添加</p>
-                ))}
+                  ? draft?.apps?.map((app) => (
+                      <label
+                        key={app.id}
+                        className="flex items-center gap-3 rounded-control border border-border px-3 py-2.5 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={saving}
+                          checked={selectedApps.includes(app.id)}
+                          onChange={(event) =>
+                            setSelectedApps(
+                              event.target.checked
+                                ? [...selectedApps, app.id]
+                                : selectedApps.filter((id) => id !== app.id),
+                            )
+                          }
+                        />
+                        <span className="flex-1">{getAppLabel(app.id)}</span>
+                        <span className="text-xs text-fg-3">
+                          {app.requiresProxy ? "需本地路由" : "直连"}
+                        </span>
+                      </label>
+                    ))
+                  : selected.map((app) => (
+                      <div
+                        key={app.id}
+                        className="flex items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5 text-sm"
+                      >
+                        <span>{getAppLabel(app.id)}</span>
+                        <span className="text-xs text-fg-3">
+                          {app.requiresProxy ? "需本地路由" : "直连"}
+                        </span>
+                      </div>
+                    ))}
+                <p className="text-xs text-fg-3">
+                  {t(
+                    "muxue.editOrder",
+                    "多选应用会按列表顺序逐个打开同一个编辑器；保存成功后不会再次添加已完成应用。",
+                  )}
+                </p>
+                {expired && (
+                  <p role="alert" className="text-sm text-danger">
+                    {t("muxue.expired", "草稿已失效，请重新创建模型 Key。")}
+                  </p>
+                )}
+                {previewError && !expired && (
+                  <p role="alert" className="break-words text-sm text-danger">
+                    {previewError}
+                  </p>
+                )}
+                {successes
+                  .filter(({ app }) => completedApps.has(app))
+                  .map(({ app }) => (
+                    <p key={app} className="text-sm text-success-text">
+                      {getAppLabel(app)}
+                      {t("muxue.added", "：已添加")}
+                    </p>
+                  ))}
               </>
             )}
           </div>
@@ -558,18 +606,21 @@ export function MuxueModels({
                 disabled={saving}
                 onClick={() => setStep(step === "group" ? "vendor" : "group")}
               >
-                上一步
+                {t("muxue.previous", "上一步")}
               </Button>
             )}
             {canCreate && (
               <Button disabled={saving} onClick={() => void create()}>
                 {saving && <LoaderCircle size={15} className="animate-spin" />}
-                创建 Key 并匹配应用
+                {t("muxue.matchApps", "创建 Key 并匹配应用")}
               </Button>
             )}
             {step === "confirm" && candidateError !== undefined && (
-              <Button disabled={saving || expired} onClick={() => void retryCandidates()}>
-                重试读取应用
+              <Button
+                disabled={saving || expired}
+                onClick={() => void retryCandidates()}
+              >
+                {t("muxue.retryApps", "重试读取应用")}
               </Button>
             )}
             {step === "confirm" &&
@@ -581,13 +632,13 @@ export function MuxueModels({
                     disabled={saving || expired}
                     onClick={() => setEditingApps(false)}
                   >
-                    收起应用
+                    {t("muxue.collapseApps", "收起应用")}
                   </Button>
                   <Button
                     disabled={saving || expired || !selectedApps.length}
                     onClick={() => setEditingApps(false)}
                   >
-                    应用选择
+                    {t("muxue.confirmApps", "应用选择")}
                   </Button>
                 </>
               ) : expired ? null : (
@@ -597,11 +648,17 @@ export function MuxueModels({
                       disabled={saving}
                       onClick={() => void openDraftEditor(nextApp)}
                     >
-                      {successes.length ? `${getAppLabel(nextApp)}：继续配置` : `${getAppLabel(nextApp)}：配置并添加`}
+                      {successes.length
+                        ? `${getAppLabel(nextApp)}：继续配置`
+                        : `${getAppLabel(nextApp)}：配置并添加`}
                     </Button>
                   )}
-                  <Button variant="outline" disabled={saving} onClick={() => setEditingApps(true)}>
-                    更改应用
+                  <Button
+                    variant="outline"
+                    disabled={saving}
+                    onClick={() => setEditingApps(true)}
+                  >
+                    {t("muxue.changeApps", "更改应用")}
                   </Button>
                 </>
               ))}

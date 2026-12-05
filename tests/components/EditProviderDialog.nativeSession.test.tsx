@@ -5,11 +5,22 @@ import type { Provider } from "@/types";
 import { renderWithQueryClient } from "../utils/testQueryClient";
 
 vi.mock("@/components/JsonEditor", () => ({
-  default: ({ id, value, onChange }: {
+  default: ({
+    id,
+    value,
+    onChange,
+  }: {
     id?: string;
     value: string;
     onChange: (value: string) => void;
-  }) => <textarea id={id} aria-label={id} value={value} onChange={(event) => onChange(event.target.value)} />,
+  }) => (
+    <textarea
+      id={id}
+      aria-label={id}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
 }));
 
 const provider: Provider = {
@@ -36,45 +47,123 @@ describe("Muxue native editor", () => {
   const endpoint = provider.settingsConfig.options.baseURL;
   const muxue = { ...provider, websiteUrl, meta: { muxueEndpoint: endpoint } };
 
-  it.each([true, false])("hides connection fields with draftMode=%s but saves notes and models", async (draftMode) => {
-    const onSubmit = vi.fn();
-    renderWithQueryClient(<EditProviderDialog open draftMode={draftMode} appId="dsh" provider={muxue} onOpenChange={vi.fn()} onSubmit={onSubmit} />);
-    expect(screen.queryByLabelText("provider.websiteUrl")).not.toBeInTheDocument();
-    expect(screen.queryByDisplayValue(endpoint)).not.toBeInTheDocument();
-    expect(screen.queryByDisplayValue("test-key")).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("provider.notes"), { target: { value: "Edited notes" } });
-    fireEvent.change(screen.getByDisplayValue("Example model"), { target: { value: "Edited model" } });
-    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ provider: expect.objectContaining({ websiteUrl, notes: "Edited notes", meta: { muxueEndpoint: endpoint }, settingsConfig: expect.objectContaining({ options: provider.settingsConfig.options, models: { "example-model": { name: "Edited model" } } }) }) })));
-  });
+  it.each([true, false])(
+    "hides connection fields with draftMode=%s but saves notes and models",
+    async (draftMode) => {
+      const onSubmit = vi.fn();
+      renderWithQueryClient(
+        <EditProviderDialog
+          open
+          draftMode={draftMode}
+          appId="dsh"
+          provider={muxue}
+          onOpenChange={vi.fn()}
+          onSubmit={onSubmit}
+        />,
+      );
+      expect(
+        screen.queryByLabelText("provider.websiteUrl"),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByDisplayValue(endpoint)).not.toBeInTheDocument();
+      expect(screen.queryByDisplayValue("test-key")).not.toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("provider.notes"), {
+        target: { value: "Edited notes" },
+      });
+      fireEvent.change(screen.getByDisplayValue("Example model"), {
+        target: { value: "Edited model" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+      await waitFor(() =>
+        expect(onSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            provider: expect.objectContaining({
+              websiteUrl,
+              notes: "Edited notes",
+              meta: { muxueEndpoint: endpoint },
+              settingsConfig: expect.objectContaining({
+                options: provider.settingsConfig.options,
+                models: { "example-model": { name: "Edited model" } },
+              }),
+            }),
+          }),
+        ),
+      );
+    },
+  );
 
-  it.each([true, false])("rejects an endpoint edit in raw JSON and leaves the form open with draftMode=%s", async (draftMode) => {
-    const onSubmit = vi.fn();
-    const onOpenChange = vi.fn();
-    renderWithQueryClient(<EditProviderDialog open draftMode={draftMode} appId="dsh" provider={muxue} onOpenChange={onOpenChange} onSubmit={onSubmit} />);
-    const raw = screen.getByRole("textbox", { name: "mcode-settings-config" }) as HTMLTextAreaElement;
-    fireEvent.change(raw, { target: { value: raw.value.replace(endpoint, "https://different.test/v1") } });
-    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("请求地址固定");
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
+  it.each([true, false])(
+    "rejects an endpoint edit in raw JSON and leaves the form open with draftMode=%s",
+    async (draftMode) => {
+      const onSubmit = vi.fn();
+      const onOpenChange = vi.fn();
+      renderWithQueryClient(
+        <EditProviderDialog
+          open
+          draftMode={draftMode}
+          appId="dsh"
+          provider={muxue}
+          onOpenChange={onOpenChange}
+          onSubmit={onSubmit}
+        />,
+      );
+      const raw = screen.getByRole("textbox", {
+        name: "mcode-settings-config",
+      }) as HTMLTextAreaElement;
+      fireEvent.change(raw, {
+        target: {
+          value: raw.value.replace(endpoint, "https://different.test/v1"),
+        },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "请求地址固定",
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    },
+  );
 
-  it.each([true, false])("rejects raw API key changes with draftMode=%s", async (draftMode) => {
-    const onSubmit = vi.fn();
-    const onOpenChange = vi.fn();
-    renderWithQueryClient(<EditProviderDialog open draftMode={draftMode} appId="dsh" provider={muxue} onOpenChange={onOpenChange} onSubmit={onSubmit} />);
-    const raw = screen.getByRole("textbox", { name: "mcode-settings-config" }) as HTMLTextAreaElement;
-    fireEvent.change(raw, { target: { value: raw.value.replace("test-key", "changed-key") } });
-    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Key 固定");
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
+  it.each([true, false])(
+    "rejects raw API key changes with draftMode=%s",
+    async (draftMode) => {
+      const onSubmit = vi.fn();
+      const onOpenChange = vi.fn();
+      renderWithQueryClient(
+        <EditProviderDialog
+          open
+          draftMode={draftMode}
+          appId="dsh"
+          provider={muxue}
+          onOpenChange={onOpenChange}
+          onSubmit={onSubmit}
+        />,
+      );
+      const raw = screen.getByRole("textbox", {
+        name: "mcode-settings-config",
+      }) as HTMLTextAreaElement;
+      fireEvent.change(raw, {
+        target: { value: raw.value.replace("test-key", "changed-key") },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Key 固定");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("keeps both address fields editable on ordinary providers", () => {
-    renderWithQueryClient(<EditProviderDialog open appId="dsh" provider={provider} onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
-    expect(screen.getByLabelText("provider.websiteUrl")).not.toHaveAttribute("readonly");
+    renderWithQueryClient(
+      <EditProviderDialog
+        open
+        appId="dsh"
+        provider={provider}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("provider.websiteUrl")).not.toHaveAttribute(
+      "readonly",
+    );
     expect(screen.getByDisplayValue(endpoint)).not.toHaveAttribute("readonly");
     expect(screen.getByDisplayValue("test-key")).toBeEnabled();
   });

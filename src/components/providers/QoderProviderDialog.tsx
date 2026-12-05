@@ -191,9 +191,7 @@ export function QoderProviderDialog({
     <FullScreenPanel
       isOpen
       trackUnsavedChanges={step === "form" && !isAccountLogin}
-      title={t(
-        originalId ? "qoder.editProviderTitle" : "providerPreset.label",
-      )}
+      title={t(originalId ? "qoder.editProviderTitle" : "providerPreset.label")}
       subtitle={APP_DISPLAY_NAME[app]}
       backLabel={
         canReturnToPicker

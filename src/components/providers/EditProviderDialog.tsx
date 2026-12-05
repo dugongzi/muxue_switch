@@ -94,7 +94,11 @@ function connectionFields(
       ) {
         urls.push({ path: childPath, value: child });
       }
-      if (/(?:apikey|authtoken|bearertoken|accesstoken|envkey)/i.test(normalizedKey)) {
+      if (
+        /(?:apikey|authtoken|bearertoken|accesstoken|envkey)/i.test(
+          normalizedKey,
+        )
+      ) {
         keys.push({ path: childPath, value: child });
       }
       if (key !== "config") visit(child, childPath);
@@ -394,17 +398,23 @@ export function EditProviderDialog({
       if (endpoint) {
         const previous = connectionFields(appId, provider.settingsConfig);
         const next = connectionFields(appId, parsedConfig);
-        const previousKeys = new Map(previous.keys.map(({ path, value }) => [path, value]));
+        const previousKeys = new Map(
+          previous.keys.map(({ path, value }) => [path, value]),
+        );
         if (
           next.keys.length !== previous.keys.length ||
           previous.keys.some(
             ({ path, value }) => !Object.is(previousKeys.get(path), value),
           ) ||
-          next.keys.some(({ path, value }) => !Object.is(previousKeys.get(path), value))
+          next.keys.some(
+            ({ path, value }) => !Object.is(previousKeys.get(path), value),
+          )
         ) {
           throw new Error("沐雪渠道的 API Key 固定，不能修改");
         }
-        const lockedUrls = new Map(previous.urls.map(({ path, value }) => [path, value]));
+        const lockedUrls = new Map(
+          previous.urls.map(({ path, value }) => [path, value]),
+        );
         if (
           next.urls.length !== previous.urls.length ||
           next.urls.some(({ path, value }) => {
@@ -419,7 +429,13 @@ export function EditProviderDialog({
         ) {
           throw new Error("沐雪渠道的请求地址固定，不能修改");
         }
-        if (appId === "grokbuild" && extractGrokBuildBaseUrl(String(parsedConfig.config ?? "")).replace(/\/+$/, "") !== endpoint.replace(/\/+$/, "")) {
+        if (
+          appId === "grokbuild" &&
+          extractGrokBuildBaseUrl(String(parsedConfig.config ?? "")).replace(
+            /\/+$/,
+            "",
+          ) !== endpoint.replace(/\/+$/, "")
+        ) {
           throw new Error("沐雪渠道的请求地址固定，不能修改");
         }
       }
@@ -435,13 +451,21 @@ export function EditProviderDialog({
         id: nextProviderId,
         name: values.name.trim(),
         notes: values.notes?.trim() || undefined,
-        websiteUrl: endpoint ? provider.websiteUrl : values.websiteUrl?.trim() || undefined,
+        websiteUrl: endpoint
+          ? provider.websiteUrl
+          : values.websiteUrl?.trim() || undefined,
         settingsConfig: parsedConfig,
         icon: values.icon?.trim() || undefined,
         iconColor: values.iconColor?.trim() || undefined,
         ...(values.presetCategory ? { category: values.presetCategory } : {}),
         // 保留或更新 meta 字段
-        ...(values.meta ? { meta: endpoint ? { ...values.meta, muxueEndpoint: endpoint } : values.meta } : {}),
+        ...(values.meta
+          ? {
+              meta: endpoint
+                ? { ...values.meta, muxueEndpoint: endpoint }
+                : values.meta,
+            }
+          : {}),
       };
 
       const submit = async (onConflict: EditorConflictPolicy) => {

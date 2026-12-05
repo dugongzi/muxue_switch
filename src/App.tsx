@@ -285,11 +285,16 @@ function MuxueAccountMenu({
       toast.error(String(error));
     }
   };
-  if (isPending) return <span className="text-xs text-fg-3">读取账号中…</span>;
+  if (isPending)
+    return (
+      <span className="text-xs text-fg-3">
+        {t("muxue.loadingAccount", "读取账号中…")}
+      </span>
+    );
   if (isError && !profile)
     return (
       <Button variant="outline" size="sm" onClick={() => void refetch()}>
-        重试获取资料
+        {t("muxue.retryProfile", "重试获取资料")}
       </Button>
     );
   if (!profile)
@@ -300,7 +305,7 @@ function MuxueAccountMenu({
           void invoke("muxue_login_open").catch((e) => toast.error(String(e)))
         }
       >
-        登录沐雪
+        {t("muxue.signIn", "登录沐雪")}
       </Button>
     );
   const name = profile.email || "";
@@ -310,7 +315,9 @@ function MuxueAccountMenu({
       <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-500/10 py-1 ps-3 pe-1 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300">
         <Wallet size={15} aria-hidden="true" />
         <span aria-live="polite">
-          {isError || profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
+          {isError || profile.balance == null
+            ? "—"
+            : `$${profile.balance.toFixed(2)}`}
         </span>
         <button
           type="button"
@@ -321,7 +328,11 @@ function MuxueAccountMenu({
           disabled={isFetching}
           onClick={() => void refetch({ cancelRefetch: false })}
         >
-          <RefreshCw size={13} aria-hidden="true" className={isFetching ? "motion-safe:animate-spin" : undefined} />
+          <RefreshCw
+            size={13}
+            aria-hidden="true"
+            className={isFetching ? "motion-safe:animate-spin" : undefined}
+          />
         </button>
         <button
           type="button"
@@ -335,12 +346,20 @@ function MuxueAccountMenu({
         <button
           type="button"
           className="rounded-full bg-teal-500/10 px-2 py-0.5 hover:bg-teal-500/20 focus-visible:ring-2"
-          onClick={() => void onOpenWebsite("https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#")}
+          onClick={() =>
+            void onOpenWebsite(
+              "https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#",
+            )
+          }
         >
           {t("recharge.tutorial")}
         </button>
       </div>
-      {isError && <span role="status" className="text-xs text-danger-text">{t("recharge.balanceError")}</span>}
+      {isError && (
+        <span role="status" className="text-xs text-danger-text">
+          {t("recharge.balanceError")}
+        </span>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -363,11 +382,13 @@ function MuxueAccountMenu({
           <DropdownMenuSeparator />
           <dl className="space-y-2 px-3 py-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-fg-3">并发上限</dt>
+              <dt className="text-fg-3">
+                {t("muxue.concurrency", "并发上限")}
+              </dt>
               <dd>{profile.concurrency ?? "—"}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-fg-3">注册时间</dt>
+              <dt className="text-fg-3">{t("muxue.registered", "注册时间")}</dt>
               <dd>
                 {date && Number.isFinite(date.getTime())
                   ? date.toLocaleDateString("zh-CN")
@@ -381,7 +402,7 @@ function MuxueAccountMenu({
             onSelect={() => void logout()}
           >
             <LogOut size={15} />
-            退出登录
+            {t("muxue.signOut", "退出登录")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -1417,7 +1438,12 @@ function App() {
     // CodeBuddy's provider key is the model id sent upstream and is locked in
     // the editor, so a "-copy" key would be an unusable model. Cards hide the
     // action; this guards any other caller.
-    if (activeApp === "codebuddy" || !provider.category || provider.category === "custom") return;
+    if (
+      activeApp === "codebuddy" ||
+      !provider.category ||
+      provider.category === "custom"
+    )
+      return;
     if (
       activeApp === "opencode" &&
       provider.category !== "omo" &&
@@ -2045,7 +2071,10 @@ function App() {
           <AppPageHeader
             title="MUXUEAI"
             actions={
-              <MuxueAccountMenu account={muxueAccount} onOpenWebsite={handleOpenWebsite} />
+              <MuxueAccountMenu
+                account={muxueAccount}
+                onOpenWebsite={handleOpenWebsite}
+              />
             }
           />
         );

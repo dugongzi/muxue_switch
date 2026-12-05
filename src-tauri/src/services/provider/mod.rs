@@ -5922,10 +5922,10 @@ impl ProviderService {
 
     fn normalize_provider_if_claude(app_type: &AppType, provider: &mut Provider) {
         if matches!(app_type, AppType::Claude)
-            && !provider
+            && provider
                 .meta
                 .as_ref()
-                .is_some_and(|meta| meta.claude_explicit_model_mapping == Some(true))
+                .is_none_or(|meta| meta.claude_explicit_model_mapping != Some(true))
         {
             let mut v = provider.settings_config.clone();
             if normalize_claude_models_in_value(&mut v) {

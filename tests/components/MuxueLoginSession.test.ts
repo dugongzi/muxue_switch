@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it, vi } from "vitest";
 
-function simulateRecharge(path = "/purchase?tab=subscription#plans", expired = false) {
+function simulateRecharge(
+  path = "/purchase?tab=subscription#plans",
+  expired = false,
+) {
   const origin = "https://v2.muxueai.pro";
   const location = new URL(path, origin);
   let memorySession = !expired;
@@ -11,14 +14,33 @@ function simulateRecharge(path = "/purchase?tab=subscription#plans", expired = f
   const replace = vi.fn(async (next: string) => {
     await Promise.resolve();
     location.href = new URL(memorySession ? next : "/login", origin).href;
-    currentRoute.value = { fullPath: location.pathname + location.search + location.hash, path: location.pathname };
+    currentRoute.value = {
+      fullPath: location.pathname + location.search + location.hash,
+      path: location.pathname,
+    };
     if (memorySession) reads.push(location.pathname);
   });
   const router = { currentRoute, replace };
   const window = { alert: vi.fn() };
-  const context = { window, location, document: { querySelector: () => ({ __vue_app__: { config: { globalProperties: { $router: router } } } }) }, URLSearchParams };
-  const refresh = () => runInNewContext(readFileSync("src-tauri/src/commands/muxue_recharge_refresh.js", "utf8"), context);
-  const hardReload = () => { memorySession = false; return replace(path); };
+  const context = {
+    window,
+    location,
+    document: {
+      querySelector: () => ({
+        __vue_app__: { config: { globalProperties: { $router: router } } },
+      }),
+    },
+    URLSearchParams,
+  };
+  const refresh = () =>
+    runInNewContext(
+      readFileSync("src-tauri/src/commands/muxue_recharge_refresh.js", "utf8"),
+      context,
+    );
+  const hardReload = () => {
+    memorySession = false;
+    return replace(path);
+  };
   return { refresh, hardReload, reads, replace, location, window };
 }
 
@@ -30,7 +52,9 @@ it("reproduces cold restore failure and remounts checkout on the first and subse
   await Promise.all([site.refresh(), site.refresh()]);
   await site.refresh();
   expect(site.reads).toEqual(["/orders", "/purchase", "/orders", "/purchase"]);
-  expect(site.location.href).toBe("https://v2.muxueai.pro/purchase?tab=subscription#plans");
+  expect(site.location.href).toBe(
+    "https://v2.muxueai.pro/purchase?tab=subscription#plans",
+  );
 });
 
 it("honors login redirects and never remounts payment callbacks", async () => {
@@ -38,7 +62,11 @@ it("honors login redirects and never remounts payment callbacks", async () => {
   await expired.refresh();
   expect(expired.location.pathname).toBe("/login");
   expect(expired.replace).toHaveBeenCalledTimes(1);
-  for (const path of ["/purchase?wechat_resume_token=test", "/payment/result", "/payment/stripe"]) {
+  for (const path of [
+    "/purchase?wechat_resume_token=test",
+    "/payment/result",
+    "/payment/stripe",
+  ]) {
     const site = simulateRecharge(path);
     await site.refresh();
     expect(site.replace).not.toHaveBeenCalled();
@@ -47,8 +75,12 @@ it("honors login redirects and never remounts payment callbacks", async () => {
 });
 
 it("refreshes the backup document by GET and leaves foreign payment pages alone", async () => {
-  const address = "https://www.yuque.com/ababa-haoqq/ykpku4/tgnr1zsnpleavhoz?singleDoc";
-  const script = readFileSync("src-tauri/src/commands/muxue_recharge_refresh.js", "utf8");
+  const address =
+    "https://www.yuque.com/ababa-haoqq/ykpku4/tgnr1zsnpleavhoz?singleDoc";
+  const script = readFileSync(
+    "src-tauri/src/commands/muxue_recharge_refresh.js",
+    "utf8",
+  );
   for (const url of [address, "https://example.org/payment"]) {
     const location = Object.assign(new URL(url), { replace: vi.fn() });
     await runInNewContext(script, { location, window: { alert: vi.fn() } });

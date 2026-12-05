@@ -449,8 +449,10 @@ pub(crate) fn build_muxue_provider(
     if let Some(meta) = provider.meta.as_mut() {
         meta.muxue_endpoint = request.endpoint.clone();
     } else {
-        let mut meta = ProviderMeta::default();
-        meta.muxue_endpoint = request.endpoint.clone();
+        let meta = ProviderMeta {
+            muxue_endpoint: request.endpoint.clone(),
+            ..Default::default()
+        };
         provider.meta = Some(meta);
     }
     Ok(provider)

@@ -149,7 +149,8 @@ it("没有档位输入，继续配置后只重试失败应用，成功项按应�
     name: "Muxue demo",
     settingsConfig: {
       auth: { OPENAI_API_KEY: "muxue-model-key" },
-      config: '[model_providers.custom]\nbase_url = "https://v2.muxueai.pro/v1"\n',
+      config:
+        '[model_providers.custom]\nbase_url = "https://v2.muxueai.pro/v1"\n',
     },
     websiteUrl: "https://muxueai.pro",
     meta: { muxueEndpoint: "https://v2.muxueai.pro/v1" },
@@ -159,7 +160,9 @@ it("没有档位输入，继续配置后只重试失败应用，成功项按应�
     draftId: expect.any(String),
     app: "codex",
   });
-  expect(await screen.findByRole("button", { name: "common.save" })).toBeVisible();
+  expect(
+    await screen.findByRole("button", { name: "common.save" }),
+  ).toBeVisible();
   expect(ipc).not.toHaveBeenCalledWith("muxue_model_save", expect.anything());
   await click("返回供应商列表");
   expect(screen.getByRole("dialog", { name: "确认添加到应用" })).toBeVisible();
@@ -168,10 +171,11 @@ it("没有档位输入，继续配置后只重试失败应用，成功项按应�
     name: "Muxue demo",
     settingsConfig: {
       auth: { OPENAI_API_KEY: "muxue-model-key" },
-      config: '[model_providers.custom]\nbase_url = "https://v2.muxueai.pro/v1"\n',
+      config:
+        '[model_providers.custom]\nbase_url = "https://v2.muxueai.pro/v1"\n',
     },
     websiteUrl: "https://muxueai.pro",
-    meta: { muxueEndpoint: "https://v2.muxueai.pro/v1" }
+    meta: { muxueEndpoint: "https://v2.muxueai.pro/v1" },
   });
   await click("Codex：配置并添加");
   ipc.mockResolvedValueOnce("p1");
@@ -189,7 +193,10 @@ it("没有档位输入，继续配置后只重试失败应用，成功项按应�
     id: "draft-provider-3",
     name: "Muxue demo",
     settingsConfig: {
-      env: { ANTHROPIC_AUTH_TOKEN: "muxue-model-key", ANTHROPIC_BASE_URL: "https://v2.muxueai.pro/v1" },
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "muxue-model-key",
+        ANTHROPIC_BASE_URL: "https://v2.muxueai.pro/v1",
+      },
     },
     websiteUrl: "https://muxueai.pro",
     meta: { muxueEndpoint: "https://v2.muxueai.pro/v1" },

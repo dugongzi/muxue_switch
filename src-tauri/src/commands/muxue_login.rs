@@ -231,11 +231,6 @@ pub async fn muxue_recharge_open(
 }
 
 #[tauri::command]
-pub fn muxue_login_status() -> Result<bool, AppError> {
-    MuxueLoginStore::new().is_logged_in()
-}
-
-#[tauri::command]
 pub async fn muxue_login_clear(app: AppHandle) -> Result<(), AppError> {
     if let Some(window) = app.get_webview_window("muxue-recharge") {
         window

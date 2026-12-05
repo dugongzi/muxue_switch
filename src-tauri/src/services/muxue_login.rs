@@ -543,10 +543,6 @@ impl MuxueLoginStore {
         }
     }
 
-    pub fn is_logged_in(&self) -> Result<bool, AppError> {
-        Ok(self.keychain.read()?.is_some())
-    }
-
     pub fn token(&self) -> Result<Option<String>, AppError> {
         self.keychain.read()
     }
@@ -689,10 +685,24 @@ mod tests {
         assert_eq!(first.name, "Fixture group");
         let second = prepare_draft("fixture-token", &draft, "claude").unwrap();
         assert_eq!(first.id, second.id);
-        assert_eq!(first.meta.as_ref().unwrap().muxue_endpoint.as_deref(), Some("https://v2.muxueai.pro"));
-        assert_eq!(first.website_url.as_deref(), Some(crate::provider::MUXUE_WEBSITE_URL));
-        assert!(state.db.get_all_providers(&AppType::Claude).unwrap().is_empty());
-        assert!(state.db.get_current_provider(&AppType::Claude).unwrap().is_none());
+        assert_eq!(
+            first.meta.as_ref().unwrap().muxue_endpoint.as_deref(),
+            Some("https://v2.muxueai.pro")
+        );
+        assert_eq!(
+            first.website_url.as_deref(),
+            Some(crate::provider::MUXUE_WEBSITE_URL)
+        );
+        assert!(state
+            .db
+            .get_all_providers(&AppType::Claude)
+            .unwrap()
+            .is_empty());
+        assert!(state
+            .db
+            .get_current_provider(&AppType::Claude)
+            .unwrap()
+            .is_none());
         remove_fixture(&draft);
     }
 
@@ -840,7 +850,8 @@ mod tests {
         };
         let mut codex_provider = prepare_draft("fixture-token", &draft, "codex").unwrap();
         codex_provider.name = "编辑后的名称".into();
-        let codex_id = save_prepared("fixture-token", &draft, "codex", codex_provider, &state).unwrap();
+        let codex_id =
+            save_prepared("fixture-token", &draft, "codex", codex_provider, &state).unwrap();
         let claude_id = save(&AppType::Claude).unwrap();
         let grok_id = save(&AppType::GrokBuild).unwrap();
         assert_eq!(save(&AppType::Codex).unwrap(), codex_id);
@@ -931,7 +942,8 @@ mod tests {
                 .iter()
                 .any(|candidate| candidate.id == app.as_str() && candidate.requires_proxy));
             let provider = prepare_draft("fixture-token", &draft, app.as_str()).unwrap();
-            let id = save_prepared("fixture-token", &draft, app.as_str(), provider, &state).unwrap();
+            let id =
+                save_prepared("fixture-token", &draft, app.as_str(), provider, &state).unwrap();
             remove_fixture(&draft);
             let provider = state.db.get_provider_by_id(&id, &app).unwrap().unwrap();
             validate_provider(&provider).unwrap();
@@ -969,7 +981,8 @@ mod tests {
         for key in ["first-fixture", "second-fixture"].repeat(8) {
             let draft = fixture_draft(&[Anthropic], "same-model", key);
             let provider = prepare_draft("fixture-token", &draft, "claude").unwrap();
-            let id = save_prepared("fixture-token", &draft, "claude", provider.clone(), &state).unwrap();
+            let id =
+                save_prepared("fixture-token", &draft, "claude", provider.clone(), &state).unwrap();
             assert_eq!(
                 save_prepared("fixture-token", &draft, "claude", provider, &state).unwrap(),
                 id
@@ -1034,7 +1047,8 @@ mod tests {
         ] {
             let draft = fixture_draft(group_formats(platform), "same-model", "fixture-key");
             let provider = prepare_draft("fixture-token", &draft, app.as_str()).unwrap();
-            let id = save_prepared("fixture-token", &draft, app.as_str(), provider, &state).unwrap();
+            let id =
+                save_prepared("fixture-token", &draft, app.as_str(), provider, &state).unwrap();
             remove_fixture(&draft);
             let rows = state.db.get_all_providers(&app).unwrap();
             assert_eq!(

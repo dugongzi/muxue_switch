@@ -61,10 +61,12 @@ describe("preset model metadata sources", () => {
     expect(
       resolveModelMetadata("demo-model", {
         baseUrl: "https://metadata.example.test/v1",
-        presets: [{
-          baseUrl: "https://metadata.example.test/v1",
-          models: new Map([["demo-model", { contextWindow: 500000 }]]),
-        }],
+        presets: [
+          {
+            baseUrl: "https://metadata.example.test/v1",
+            models: new Map([["demo-model", { contextWindow: 500000 }]]),
+          },
+        ],
         modelsDev,
       })?.contextWindow,
     ).toBe(500000);
@@ -86,8 +88,6 @@ describe("preset model metadata sources", () => {
   it("caps GPT windows at the subscription window except on API-billed platforms", () => {
     // 这几家按 API 计费，GPT 窗口就是 OpenAI API 的 1.05M；其余（中转多走订阅）一律封顶。
     const apiBilledHosts = new Set([
-      "openrouter.ai",
-      "ai-gateway.vercel.sh",
       "api.cloudflare.com",
       "inference.do-ai.run",
     ]);
@@ -141,7 +141,7 @@ describe("preset model metadata sources", () => {
           !(host && apiBilledHosts.has(host)),
       ),
     ).toEqual([]);
-    // 例外确实在用：四家都至少有一个 GPT 窗口超过封顶值。
+    // 每个例外都至少有一个 GPT 窗口超过封顶值。
     expect(
       new Set(
         gptWindows

@@ -55,10 +55,6 @@ describe("Codex Provider Preset", () => {
   });
 });
 
-
-
-
-
 describe("AWS Bedrock Provider Presets", () => {
   const bedrockAksk = providerPresets.find(
     (p) => p.name === "AWS Bedrock (AKSK)",

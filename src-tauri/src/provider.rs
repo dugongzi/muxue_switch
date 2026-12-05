@@ -132,13 +132,17 @@ impl Provider {
                 let configured = crate::codex_config::extract_codex_base_url(text);
                 if let Some(url) = configured.as_deref() {
                     if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
-                        return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                        return Err(crate::error::AppError::InvalidInput(
+                            "沐雪渠道的请求地址固定，不能修改".into(),
+                        ));
                     }
                 }
                 if let Ok(doc) = text.parse::<toml::Value>() {
                     if let Some(url) = doc.get("openai_base_url").and_then(toml::Value::as_str) {
                         if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
-                            return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                            return Err(crate::error::AppError::InvalidInput(
+                                "沐雪渠道的请求地址固定，不能修改".into(),
+                            ));
                         }
                     }
                 }
@@ -148,7 +152,9 @@ impl Provider {
                 let text = s.get("config").and_then(Value::as_str).unwrap_or("");
                 if let Some(url) = crate::grok_config::extract_base_url(text) {
                     if url.trim_end_matches('/') != endpoint.trim_end_matches('/') {
-                        return Err(crate::error::AppError::InvalidInput("沐雪渠道的请求地址固定，不能修改".into()));
+                        return Err(crate::error::AppError::InvalidInput(
+                            "沐雪渠道的请求地址固定，不能修改".into(),
+                        ));
                     }
                 }
                 vec![]

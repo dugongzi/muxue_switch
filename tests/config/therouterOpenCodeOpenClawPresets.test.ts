@@ -9,8 +9,10 @@ it("keeps Google OpenCode preset model ids unique", () => {
     expect.objectContaining({
       name: "Gemini 3.6 Flash",
       variants: {
-        minimal: expect.any(Object), low: expect.any(Object),
-        medium: expect.any(Object), high: expect.any(Object),
+        minimal: expect.any(Object),
+        low: expect.any(Object),
+        medium: expect.any(Object),
+        high: expect.any(Object),
       },
     }),
   ]);

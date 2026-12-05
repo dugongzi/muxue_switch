@@ -396,7 +396,9 @@ describe("ClaudeDesktopProviderForm", () => {
     const onSubmit = vi.fn();
     renderForm(undefined, onSubmit);
 
-    await user.click(screen.getByRole("button", { name: /Cloudflare AI Gateway/ }));
+    await user.click(
+      screen.getByRole("button", { name: /Cloudflare AI Gateway/ }),
+    );
 
     expect(screen.getByDisplayValue("claude-sonnet-5")).toBeInTheDocument();
     expect(screen.getByDisplayValue("claude-opus-5")).toBeInTheDocument();

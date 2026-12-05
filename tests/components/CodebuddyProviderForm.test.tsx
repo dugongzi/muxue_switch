@@ -482,10 +482,10 @@ describe("CodebuddyProviderForm", () => {
       ).not.toBeInTheDocument();
       expect(screen.queryByLabelText("API Key")).not.toBeInTheDocument();
       const alice = await screen.findByRole("radio", { name: /alice/ });
-      await waitFor(() =>
-        expect(alice).toHaveAttribute("aria-checked", "true"),
-      );
-      expect(screen.getByLabelText("provider.name")).toHaveValue("alice");
+      await waitFor(() => {
+        expect(alice).toHaveAttribute("aria-checked", "true");
+        expect(screen.getByLabelText("provider.name")).toHaveValue("alice");
+      });
       expect(screen.getByText("CodeBuddy 在用")).toBeInTheDocument();
 
       // 换成 bob，名字跟着换
