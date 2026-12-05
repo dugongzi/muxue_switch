@@ -123,9 +123,7 @@ brew upgrade --cask cc-switch
 
 **方式二：手动下载**
 
-从 [Releases](../../releases) 页面下载 `MUXUE-Switch-v{版本号}-macOS.dmg`（推荐）或 `.zip`。这是 Universal 通用包，Apple Silicon 和 Intel Mac 均可原生运行。
-
-> **注意**：MUXUE Switch macOS 版本已通过 Apple 代码签名和公证，可直接安装打开。
+从 [Releases](../../releases) 页面下载 `MUXUE-Switch-v{版本号}-macOS.dmg`（Universal 通用包，支持 Apple Silicon 和 Intel Mac）。首次打开时请按 macOS 提示允许运行。
 
 ### Arch Linux 用户
 
