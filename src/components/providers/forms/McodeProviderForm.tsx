@@ -260,6 +260,7 @@ export function McodeProviderForm({
         id="provider-form"
         className="space-y-6"
         onSubmit={form.handleSubmit(async (identity) => {
+          if (!isEdit && !preset) return;
           if (!ready || busy) return;
           setBusy(true);
           onSubmittingChange?.(true);
@@ -276,6 +277,7 @@ export function McodeProviderForm({
               name: identity.name.trim(),
               meta: initialData?.meta,
               providerKey: isEdit ? providerId : providerKey,
+              presetId,
               presetCategory: category,
               settingsConfig: JSON.stringify({
                 ...config,

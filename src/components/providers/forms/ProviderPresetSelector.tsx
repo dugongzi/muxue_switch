@@ -606,7 +606,6 @@ function PresetPicker({
 
   const countFor = (key: PickerCategory) => {
     if (key === "universal") return matchingUniversal.length;
-    // 「自定义配置」固定在第一行，不计入数量
     if (key === "all") return matching.length;
     return matching.filter((item) => presetRowGroup(item.row) === key).length;
   };
@@ -624,15 +623,6 @@ function PresetPicker({
   ];
   const searching = query.trim().length > 0;
 
-  const customRow = (
-    <PresetRow
-      icon={<PresetIconBox />}
-      name={t("providerPreset.custom")}
-      detail={t("providerPreset.customDetail")}
-      selected={selectedPresetId === "custom"}
-      onClick={() => onPick("custom")}
-    />
-  );
   const renderRow = ({ row, hits }: VisiblePresetRow) => {
     const first = row.versions[0];
     // 搜索命中某个版本时选中那个版本，否则选第一个
@@ -738,18 +728,6 @@ function PresetPicker({
               <p className="text-body text-fg-1">
                 {t("providerPreset.noResults", { query: query.trim() })}
               </p>
-              <p className="text-caption text-fg-2">
-                {t("providerPreset.noResultsHint")}
-              </p>
-              <Button
-                type="button"
-                variant="neutral"
-                size="compact"
-                className="mt-1"
-                onClick={() => onPick("custom")}
-              >
-                {t("providerPreset.useCustom")}
-              </Button>
             </div>
           ) : category === "universal" ? (
             <div className="grid grid-cols-2 gap-2">
@@ -780,9 +758,7 @@ function PresetPicker({
               )}
             </div>
           ) : category === "all" ? (
-            // 「全部」按左侧分类分段，段内按名称；自定义配置固定在最上面
             <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-2 gap-2">{customRow}</div>
               {sectionPresetRows(shown).map((section) => (
                 <section
                   key={section.group}
@@ -802,10 +778,7 @@ function PresetPicker({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              {customRow}
-              {shown.map(renderRow)}
-            </div>
+            <div className="grid grid-cols-2 gap-2">{shown.map(renderRow)}</div>
           )}
         </div>
       </div>

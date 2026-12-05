@@ -139,6 +139,7 @@ export function QoderProviderDialog({
     ),
   );
   const ready =
+    (Boolean(originalId) || PRESETS.some((entry) => entry.id === presetId)) &&
     validId &&
     !duplicateId &&
     Boolean(config.baseUrl.trim()) &&
@@ -191,7 +192,7 @@ export function QoderProviderDialog({
       isOpen
       trackUnsavedChanges={step === "form" && !isAccountLogin}
       title={t(
-        originalId ? "qoder.editProviderTitle" : "provider.addNewProvider",
+        originalId ? "qoder.editProviderTitle" : "providerPreset.label",
       )}
       subtitle={APP_DISPLAY_NAME[app]}
       backLabel={

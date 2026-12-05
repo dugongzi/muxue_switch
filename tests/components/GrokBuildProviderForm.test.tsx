@@ -36,17 +36,22 @@ describe("GrokBuildProviderForm", () => {
     expect(screen.queryByRole("button", { name: /BytePlus/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Kimi/ })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: /PatewayAI/ }));
+    expect(screen.queryByRole("button", { name: /PatewayAI/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "xAI (Grok)" }));
 
     const baseUrlInput =
       container.querySelector<HTMLInputElement>("#codexBaseUrl");
     const nameInput =
       container.querySelector<HTMLInputElement>('input[name="name"]');
-    expect(baseUrlInput?.value).toBe("https://api.pateway.ai/v1");
-    expect(nameInput?.value).toBe("PatewayAI");
+    expect(baseUrlInput?.value).toBe("https://api.x.ai/v1");
+    expect(nameInput?.value).toBe("xAI (Grok)");
+    expect(screen.getByRole("link", { name: /API Key/ })).toHaveAttribute(
+      "href",
+      "https://console.x.ai",
+    );
   });
 
-  it("points the get-API-key link at the preset's apiKeyUrl", async () => {
+  it("uses the Grok official seed without showing an API-key link", async () => {
     const user = userEvent.setup();
     const { container } = render(
       <GrokBuildProviderForm
@@ -56,16 +61,13 @@ describe("GrokBuildProviderForm", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: /88API/ }));
+    await user.click(screen.getByRole("button", { name: "Grok Official" }));
 
     const websiteInput = container.querySelector<HTMLInputElement>(
       'input[name="websiteUrl"]',
     );
-    expect(websiteInput?.value).toBe("https://88api.ai");
-    expect(screen.getByRole("link", { name: /API Key/ })).toHaveAttribute(
-      "href",
-      "https://88api.ai/sign-up?aff=HSGY",
-    );
+    expect(websiteInput?.value).toBe("https://x.ai/grok");
+    expect(screen.queryByRole("link", { name: /API Key/ })).toBeNull();
   });
 
   it("submits a complete config.toml payload with Grok defaults", async () => {
@@ -86,6 +88,7 @@ describe("GrokBuildProviderForm", () => {
     expect(nameInput).not.toBeNull();
     expect(baseUrlInput).not.toBeNull();
 
+    await user.click(screen.getByRole("button", { name: "xAI (Grok)" }));
     fireEvent.change(nameInput!, { target: { value: "Example Relay" } });
     fireEvent.change(baseUrlInput!, {
       target: { value: "https://relay.example.com/v1" },
@@ -97,7 +100,7 @@ describe("GrokBuildProviderForm", () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     const submitted = onSubmit.mock.calls[0][0];
-    expect(submitted.icon).toBe("");
+    expect(submitted.icon).toBe("xai");
     const settings = JSON.parse(submitted.settingsConfig);
     const config = parseToml(settings.config) as any;
 

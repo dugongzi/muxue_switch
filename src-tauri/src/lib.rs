@@ -1576,6 +1576,7 @@ pub fn run() {
             commands::muxue_login_status,
             commands::muxue_login_clear,
             commands::muxue_login_open,
+            commands::muxue_recharge_open,
             commands::muxue_model_catalog,
             commands::muxue_model_create,
             commands::muxue_model_prepare,

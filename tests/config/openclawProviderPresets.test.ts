@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
-  openclawProviderPresets,
   rebaseOpenClawSuggestedDefaults,
   savedOpenClawModelIds,
 } from "@/config/openclawProviderPresets";
 
 describe("rebaseOpenClawSuggestedDefaults", () => {
   it("registers the models saved in the form, keeping preset aliases", () => {
-    const preset = openclawProviderPresets.find(
-      (item) => item.name === "OpenRouter",
-    );
+    const preset = {
+      suggestedDefaults: {
+        model: {
+          primary: "original/anthropic/claude-opus-5.5",
+          fallbacks: ["original/anthropic/claude-sonnet-5.5"],
+        },
+        modelCatalog: { "original/anthropic/claude-sonnet-5.5": { alias: "Sonnet" } },
+      },
+    };
 
     const defaults = rebaseOpenClawSuggestedDefaults(
       preset!.suggestedDefaults!,

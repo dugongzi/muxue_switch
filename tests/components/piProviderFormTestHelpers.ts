@@ -1,6 +1,28 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { parse as parseYaml } from "yaml";
 
+// Start model-editor tests with a real preset and an empty model list.
+export function selectModelTestPreset() {
+  fireEvent.click(screen.getByRole("button", { name: "Ollama" }));
+  fireEvent.change(screen.getByLabelText("pi.form.credential"), {
+    target: { value: "ollama" },
+  });
+  for (const button of screen.queryAllByRole("button", {
+    name: "pi.form.removeModel",
+  })) {
+    fireEvent.click(button);
+  }
+  fireEvent.change(screen.getByLabelText("provider.name"), {
+    target: { value: "" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("my-provider"), {
+    target: { value: "" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("https://api.example.com/v1"), {
+    target: { value: "" },
+  });
+}
+
 // omp 的编辑框按 models.yml 显示 `providers.<标识>` 这一个节点
 export function ompNode(editor: HTMLTextAreaElement) {
   const { providers } = parseYaml(editor.value) as {

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PiProviderForm } from "@/components/providers/forms/PiProviderForm";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import {
+  selectModelTestPreset,
   completeModel,
   openAdvancedOptions,
 } from "./piProviderFormTestHelpers";
@@ -56,9 +57,7 @@ describe("PiProviderForm JSON sync and native round-trip", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByLabelText("provider.name"), {
       target: { value: "Live preview" },
     });
@@ -78,6 +77,7 @@ describe("PiProviderForm JSON sync and native round-trip", () => {
     ) as HTMLTextAreaElement;
     expect(JSON.parse(preview.value)).toEqual({
       name: "Live preview",
+      apiKey: "ollama",
       baseUrl: "https://preview.example/v1",
       api: "openai-completions",
       models: [
@@ -92,7 +92,6 @@ describe("PiProviderForm JSON sync and native round-trip", () => {
   });
 
   it("keeps an invalid JSON draft authoritative until it is repaired", async () => {
-    const user = userEvent.setup();
     render(
       <PiProviderForm
         appId="pi"
@@ -102,9 +101,7 @@ describe("PiProviderForm JSON sync and native round-trip", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     const configEditor = screen.getByLabelText(
       "provider.configJson",
     ) as HTMLTextAreaElement;
@@ -204,9 +201,7 @@ describe("PiProviderForm JSON sync and native round-trip", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "json-provider" },
     });

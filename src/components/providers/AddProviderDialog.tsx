@@ -25,6 +25,7 @@ import {
 import { AuthSettingsPanel } from "@/components/providers/AuthSettingsPanel";
 import { UniversalProviderFormModal } from "@/components/universal/UniversalProviderFormModal";
 import { UniversalProviderPanel } from "@/components/universal";
+import { isProviderCreationPreset } from "@/config/providerCreationPresets";
 import { providerPresets } from "@/config/claudeProviderPresets";
 import { codexProviderPresets } from "@/config/codexProviderPresets";
 import { geminiProviderPresets } from "@/config/geminiProviderPresets";
@@ -314,6 +315,7 @@ export function AddProviderDialog({
 
   const handleSubmit = useCallback(
     async (values: ProviderFormValues) => {
+      if (!isProviderCreationPreset(appId, values.presetId)) return;
       const parsedConfig = JSON.parse(values.settingsConfig) as Record<
         string,
         unknown
@@ -605,7 +607,7 @@ export function AddProviderDialog({
     <FullScreenPanel
       isOpen={open}
       trackUnsavedChanges={step === "form" && !accountLogin}
-      title={t("provider.addNewProvider")}
+      title={t("providerPreset.label")}
       subtitle={
         stackLayout
           ? t("provider.formSubtitleStack", {

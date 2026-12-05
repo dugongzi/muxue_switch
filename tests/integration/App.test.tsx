@@ -231,6 +231,11 @@ const renderApp = (AppComponent: ComponentType) => {
 
 describe("App integration with MSW", () => {
   beforeEach(() => {
+    server.use(
+      http.post("http://tauri.local/muxue_login_profile", () =>
+        HttpResponse.json(null),
+      ),
+    );
     resetProviderState();
     setSettings({
       firstRunNoticeConfirmed: true,
@@ -254,6 +259,49 @@ describe("App integration with MSW", () => {
     localStorage.removeItem("cc-switch-last-view");
     localStorage.removeItem("cc-switch-last-app");
   });
+
+  it("refetches the Muxue balance on recharge notification, not on open", async () => {
+    localStorage.setItem("cc-switch-last-view", "muxueLogin");
+    let balance = 12;
+    const profile = vi.fn(() => HttpResponse.json({ userId: 42, balance }));
+    let finishOpen!: () => void;
+    const pending = new Promise<void>((resolve) => { finishOpen = resolve; });
+    const open = vi.fn(async () => {
+      await pending;
+      return HttpResponse.json(null);
+    });
+    server.use(
+      http.post("http://tauri.local/muxue_login_profile", profile),
+      http.post("http://tauri.local/muxue_recharge_open", open),
+      http.post("http://tauri.local/muxue_model_catalog", () => HttpResponse.json([])),
+    );
+    const { default: App } = await import("@/App");
+    renderApp(App);
+    const wallet = await screen.findByRole("button", { name: /\$12\.00/ });
+    const reads = profile.mock.calls.length;
+    fireEvent.click(wallet);
+    try {
+      expect(wallet).toHaveAttribute("aria-busy", "true");
+      expect(wallet).toBeDisabled();
+      fireEvent.click(wallet);
+      await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    } finally {
+      finishOpen();
+    }
+    await waitFor(() => expect(wallet).toBeEnabled());
+    expect(profile).toHaveBeenCalledTimes(reads);
+    balance = 15;
+    emitTauriEvent("muxue-recharge-refresh", null);
+    expect(await screen.findByRole("button", { name: /\$15\.00/ })).toBeVisible();
+    server.use(http.post("http://tauri.local/muxue_login_profile", () => HttpResponse.error()));
+    emitTauriEvent("muxue-recharge-refresh", null);
+    const retry = await screen.findByRole("button", { name: "余额更新失败，重试" });
+    expect(screen.queryByText("$15.00")).toBeNull();
+    expect(screen.queryByText("登录沐雪")).toBeNull();
+    server.use(http.post("http://tauri.local/muxue_login_profile", () => HttpResponse.json(null)));
+    fireEvent.click(retry);
+    expect(await screen.findByRole("button", { name: "登录沐雪" })).toBeVisible();
+  }, 30000);
 
   async function renderMuxueResult() {
     localStorage.setItem("cc-switch-last-view", "muxueLogin");
@@ -287,10 +335,13 @@ describe("App integration with MSW", () => {
       http.post("http://tauri.local/muxue_model_candidates", () =>
         HttpResponse.json([{ id: "codex", requiresProxy: false }]),
       ),
-      http.post("http://tauri.local/muxue_model_prepare", async ({ request }) => {
-        expect(await request.json()).toEqual({ draftId, app: "codex" });
-        return HttpResponse.json(prepared);
-      }),
+      http.post(
+        "http://tauri.local/muxue_model_prepare",
+        async ({ request }) => {
+          expect(await request.json()).toEqual({ draftId, app: "codex" });
+          return HttpResponse.json(prepared);
+        },
+      ),
       http.post("http://tauri.local/muxue_model_save", async ({ request }) => {
         expect(await request.json()).toEqual({
           draftId,
@@ -325,6 +376,12 @@ describe("App integration with MSW", () => {
       );
     }
     renderApp(WithUnsavedForm);
+    const login = await screen.findByRole("button", { name: "MUXUEAI 登录" });
+    expect(login).toHaveAttribute("aria-current", "page");
+    expect(login.querySelector("img")).toHaveAttribute("alt", "");
+    expect(login.querySelector("img")?.getAttribute("src")).toContain(
+      "muxueai",
+    );
     for (const name of [
       "新建模型",
       /^OpenAI 1/,
@@ -337,7 +394,9 @@ describe("App integration with MSW", () => {
     }
     const editor = await screen.findByTestId("edit-provider-dialog");
     expect(localStorage.getItem("cc-switch-last-view")).toBe("muxueLogin");
-    fireEvent.click(within(editor).getByRole("button", { name: "confirm-edit" }));
+    fireEvent.click(
+      within(editor).getByRole("button", { name: "confirm-edit" }),
+    );
     const edit = await screen.findByRole("button", { name: "编辑供应商" });
     return { edit, createKey };
   }
@@ -464,15 +523,8 @@ describe("App integration with MSW", () => {
     fireEvent.click(screen.getByText("close-usage"));
 
     fireEvent.click(screen.getByText("create"));
-    expect(
-      await screen.findByTestId("add-provider-dialog"),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByText("confirm-add"));
-    await waitFor(() =>
-      expect(screen.getByTestId("provider-list").textContent).toMatch(
-        /New codex Provider/,
-      ),
-    );
+    expect(await screen.findByText("登录沐雪")).toBeInTheDocument();
+    fireEvent.click(sidebarApp("Codex"));
 
     fireEvent.click(screen.getByText("edit"));
     expect(
@@ -528,7 +580,7 @@ describe("App integration with MSW", () => {
     ) as HTMLElement;
     fireEvent.click(
       within(header).getByRole("button", {
-        name: /^(添加供应商|provider.addProvider|Add provider)$/,
+        name: /^(预设供应商|providerPreset.label|Provider presets)$/i,
         hidden: true,
       }),
     );
@@ -540,7 +592,7 @@ describe("App integration with MSW", () => {
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: /^(自定义配置|providerPreset.custom|Custom Configuration)$/,
+        name: "Ollama",
         hidden: true,
       }),
     );
@@ -796,10 +848,8 @@ describe("App integration with MSW", () => {
         "codex-1",
       ),
     );
-    fireEvent.click(screen.getByText("create"));
-    expect(
-      await screen.findByTestId("add-provider-dialog"),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("provider.addFromMuxue"));
+    expect(await screen.findByText("登录沐雪")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: ",", metaKey: true });
     expect(await screen.findByTestId("settings-page")).toBeInTheDocument();
     expect(screen.queryByTestId("add-provider-dialog")).not.toBeInTheDocument();
@@ -935,7 +985,7 @@ describe("App integration with MSW", () => {
           api: "openai-completions",
           models: [],
         },
-        category: "custom",
+        category: "cn_official",
         sortIndex: 0,
         createdAt: Date.now(),
       },
@@ -979,6 +1029,7 @@ describe("App integration with MSW", () => {
         "opencode-go": {
           id: "opencode-go",
           name: "OpenCode Go",
+          category: "third_party",
           settingsConfig,
           sortIndex: 0,
         },
@@ -1014,12 +1065,46 @@ describe("App integration with MSW", () => {
     },
   );
 
+  it.each(["custom", undefined] as const)(
+    "rejects duplication of legacy OpenCode records with category %s",
+    async (category) => {
+      localStorage.setItem("cc-switch-last-app", "opencode");
+      setProviders("opencode", {
+        legacy: {
+          id: "legacy",
+          name: "Legacy",
+          category,
+          settingsConfig: {
+            npm: "@ai-sdk/openai-compatible",
+            models: { demo: {} },
+          },
+        },
+      });
+      setCurrentProviderId("opencode", "legacy");
+      const add = vi.spyOn(providersApi, "add");
+      try {
+        const { default: App } = await import("@/App");
+        renderApp(App);
+        await waitFor(() =>
+          expect(screen.getByTestId("current-provider")).toHaveTextContent(
+            "legacy",
+          ),
+        );
+        fireEvent.click(screen.getByText("duplicate"));
+        expect(add).not.toHaveBeenCalled();
+      } finally {
+        add.mockRestore();
+      }
+    },
+  );
+
   it("duplicates complete OpenCode providers using an unused ID", async () => {
     localStorage.setItem("cc-switch-last-app", "opencode");
     setProviders("opencode", {
       custom: {
         id: "custom",
         name: "Custom",
+        category: "third_party",
         sortIndex: 0,
         settingsConfig: {
           npm: "@ai-sdk/openai-compatible",
@@ -1059,6 +1144,7 @@ describe("App integration with MSW", () => {
         native: {
           id: "native",
           name: "Native",
+          category: "third_party",
           settingsConfig,
           meta,
           sortIndex: 0,
@@ -1094,6 +1180,7 @@ describe("App integration with MSW", () => {
       native: {
         id: "native",
         name: "Native",
+        category: "third_party",
         sortIndex: 0,
         settingsConfig: {
           package: "@opencode/ai/providers/openai",
@@ -1126,7 +1213,7 @@ describe("App integration with MSW", () => {
       id,
       name,
       settingsConfig: {},
-      category: "custom" as const,
+      category: "cn_official" as const,
       sortIndex: 0,
       createdAt: Date.now(),
     });
@@ -1335,7 +1422,7 @@ describe("App integration with MSW", () => {
           api: "openai-completions",
           models: [],
         },
-        category: "custom",
+        category: "cn_official",
         sortIndex: 0,
         createdAt: Date.now(),
       },

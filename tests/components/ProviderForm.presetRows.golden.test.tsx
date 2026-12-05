@@ -19,7 +19,7 @@
  * - OAuth hooks → 未登录；通用配置 hooks → 未勾选、片段为空，快照与片段无关。
  *
  * 预设取舍：
- * - Claude「需要格式转换的 openai_chat」：OpenRouter 现在走 Anthropic 原生，
+ * - Claude「需要格式转换的 openai_chat」：选择保留的厂商自营兼容 API，
  *   GitHub Copilot 必须 OAuth 登录，选 Nvidia；
  * - Claude「上下文窗口类键」：Kimi For Coding（同时带 CLAUDE_CODE_MAX_CONTEXT_TOKENS
  *   和 CLAUDE_CODE_AUTO_COMPACT_WINDOW）；
@@ -126,7 +126,6 @@ interface GoldenCase {
 
 const CLAUDE_CASES: GoldenCase[] = [
   { preset: "Claude Official", fillApiKey: false },
-  { preset: "RelaxyCode", fillApiKey: true },
   {
     preset: "AWS Bedrock (API Key)",
     fillApiKey: true,
@@ -134,14 +133,12 @@ const CLAUDE_CASES: GoldenCase[] = [
   },
   { preset: "Nvidia", fillApiKey: true },
   { preset: "Kimi For Coding", fillApiKey: true },
-  { preset: "E-FlowCode", fillApiKey: true },
 ];
 
 const CODEX_CASES: GoldenCase[] = [
   { preset: "OpenAI Official", fillApiKey: false },
   { preset: "xAI (Grok)", fillApiKey: true },
   { preset: "Nvidia", fillApiKey: true },
-  { preset: "E-FlowCode", fillApiKey: true },
 ];
 
 const API_KEY_INPUT_ID: Record<GoldenAppId, string> = {

@@ -1828,7 +1828,7 @@ fn top_level_order_is_open_apps_lightweight_website_quit() {
             "打开 MUXUE Switch",
             "---",
             "Claude Code · Kimi For Coding",
-            "Grok Build · 添加供应商…",
+            "Grok Build · 从沐雪添加…",
             "---",
             "轻量模式",
             "---",

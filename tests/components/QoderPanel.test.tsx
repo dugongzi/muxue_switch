@@ -245,7 +245,7 @@ describe("Qoder model management", () => {
     mount(app);
     await user.click(
       (
-        await screen.findAllByRole("button", { name: "provider.addProvider" })
+        await screen.findAllByRole("button", { name: "providerPreset.label" })
       )[0],
     );
     await user.click(
@@ -341,7 +341,7 @@ describe("Qoder model management", () => {
         ),
       ).toHaveLength(1);
       expect(
-        screen.queryByText("provider.addNewProvider"),
+        screen.queryByRole("heading", { name: "providerPreset.label" }),
       ).not.toBeInTheDocument();
     },
   );
@@ -517,7 +517,7 @@ describe("Qoder model management", () => {
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole("heading", { name: "provider.addNewProvider" }),
+      screen.getByRole("heading", { name: "providerPreset.label" }),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "qoder.manageAccounts" }),
@@ -558,7 +558,7 @@ describe("Qoder model management", () => {
         screen.getByRole("heading", { name: "Native provider" }),
       ).toBeVisible();
       expect(
-        screen.getByRole("button", { name: "provider.addProvider" }),
+        screen.getByRole("button", { name: "providerPreset.label" }),
       ).toBeVisible();
     },
   );
@@ -584,7 +584,7 @@ describe("Qoder model management", () => {
       });
       loginProgress[app] = { complete: true, accountId: "added" };
       await screen.findByText("Added account", {}, { timeout: 4000 });
-      expect(screen.getByText("provider.addNewProvider")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "providerPreset.label" })).toBeInTheDocument();
       expect(authState[app].currentAccountId).toBe("existing");
       expect(authState[app].accounts).toHaveLength(3);
       expect(state[app].currentModel).toBe("native/model-one");
@@ -953,7 +953,7 @@ describe("Qoder model management", () => {
       await screen.findByRole("heading", { name: "provider.noProviders" }),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "provider.addProvider" }),
+      screen.getAllByRole("button", { name: "providerPreset.label" }),
     ).toHaveLength(2);
     expect(
       screen.queryByText("qoder.modelsDescription"),
@@ -981,13 +981,26 @@ describe("Qoder model management", () => {
     mount();
     await user.click(
       (
-        await screen.findAllByRole("button", { name: "provider.addProvider" })
+        await screen.findAllByRole("button", { name: "providerPreset.label" })
       )[0],
     );
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Ollama" }));
     const dialog = within(screen.getByRole("form"));
+    for (const remove of dialog
+      .getAllByRole("button", { name: /qoder.removeModel/ })
+      .slice(1)
+      .reverse())
+      await user.click(remove);
+    for (const field of [
+      "qoder.providerName",
+      "qoder.providerId",
+      "qoder.baseUrl",
+      "qoder.modelId",
+      "qoder.contextWindow",
+      "qoder.maxOutputTokens",
+    ]) {
+      await user.clear(dialog.getByLabelText(field));
+    }
     await user.type(dialog.getByLabelText("qoder.providerName"), "My API");
     await user.type(dialog.getByLabelText("qoder.providerId"), "my-api");
     await user.type(
@@ -1044,7 +1057,7 @@ describe("Qoder model management", () => {
       mount(app);
       await screen.findByRole("heading", { name: "provider.noProviders" });
       const add = screen.getAllByRole("button", {
-        name: "provider.addProvider",
+        name: "providerPreset.label",
       });
       // Cover both the header action and the empty-state entry.
       await user.click(app === "qoder" ? add[0] : add[1]);
@@ -1100,7 +1113,7 @@ describe("Qoder model management", () => {
     mount();
     await user.click(
       (
-        await screen.findAllByRole("button", { name: "provider.addProvider" })
+        await screen.findAllByRole("button", { name: "providerPreset.label" })
       )[0],
     );
     await user.click(
@@ -1119,22 +1132,14 @@ describe("Qoder model management", () => {
     expect(
       screen.getByRole("textbox", { name: "providerPreset.searchAriaLabel" }),
     ).toBeVisible();
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
-    expect(screen.getByLabelText("qoder.providerName")).toHaveValue("");
-    expect(screen.getByLabelText("qoder.providerId")).toHaveValue("");
-    expect(screen.getByLabelText("qoder.baseUrl")).toHaveValue("");
-    expect(screen.getAllByLabelText("qoder.modelId")).toHaveLength(1);
-    expect(screen.getByLabelText("qoder.modelId")).toHaveValue("");
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.change" }),
-    );
+    expect(
+      screen.queryByRole("button", { name: "providerPreset.custom" }),
+    ).toBeNull();
     await user.click(
       screen.getByRole("button", { name: "provider.backToList" }),
     );
     expect(
-      screen.queryByRole("heading", { name: "provider.addNewProvider" }),
+      screen.queryByRole("heading", { name: "providerPreset.label" }),
     ).not.toBeInTheDocument();
   });
 
@@ -1143,7 +1148,7 @@ describe("Qoder model management", () => {
     mount();
     await user.click(
       (
-        await screen.findAllByRole("button", { name: "provider.addProvider" })
+        await screen.findAllByRole("button", { name: "providerPreset.label" })
       )[0],
     );
     await user.click(screen.getByRole("button", { name: "Kimi" }));
@@ -1301,7 +1306,7 @@ describe("Qoder model management", () => {
     state.qoder.providers.native = structuredClone(provider);
     mount("qoder");
     const addButton = await screen.findByRole("button", {
-      name: "provider.addProvider",
+      name: "providerPreset.label",
     });
     expect(addButton).toHaveAttribute("data-tour", "add-provider");
   });

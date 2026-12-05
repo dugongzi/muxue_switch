@@ -268,6 +268,11 @@ describe("WorkBuddyProviderForm", () => {
     );
     const save = screen.getByRole("button", { name: "Add" });
     expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "DeepSeek" }));
+    for (const remove of screen
+      .getAllByRole("button", { name: "common.delete" })
+      .reverse())
+      fireEvent.click(remove);
 
     fireEvent.change(screen.getByLabelText(/opencode.providerKey/), {
       target: { value: "My Key" },
@@ -531,8 +536,8 @@ describe("WorkBuddyProviderForm", () => {
       kimi: { id: "kimi", name: "My Kimi", settingsConfig: existing },
     });
     setWorkBuddyModelOwners([
-      { id: "kimi-k3.1-pro", owner: "kimi" },
-      { id: "glm-5.3", owner: null },
+      { id: "moonshotai/kimi-k2.6", owner: "kimi" },
+      { id: "z-ai/glm-5.3", owner: null },
     ]);
     const client = createTestQueryClient();
     rtlRender(
@@ -550,7 +555,7 @@ describe("WorkBuddyProviderForm", () => {
     await waitFor(() =>
       expect(client.getQueryData(["workbuddy", "modelOwners"])).toBeDefined(),
     );
-    fireEvent.click(screen.getByText("OpenCode Go"));
+    fireEvent.click(screen.getByRole("button", { name: "Nvidia" }));
 
     expect(
       await screen.findByText("workbuddy.form.presetModelsSkipped"),
@@ -558,13 +563,13 @@ describe("WorkBuddyProviderForm", () => {
     const ids = screen
       .getAllByLabelText("opencode.modelId")
       .map((input) => (input as HTMLInputElement).value);
-    expect(ids).not.toContain("kimi-k3.1-pro");
-    expect(ids).not.toContain("glm-5.3");
-    expect(ids).toContain("glm-5.3-flash");
+    expect(ids).not.toContain("moonshotai/kimi-k2.6");
+    expect(ids).not.toContain("z-ai/glm-5.3");
+    expect(ids).toContain("z-ai/glm-5.3-flash");
     // 名称留空，占位提示写的是厂商标签
     expect(screen.getAllByLabelText("opencode.modelName")[0]).toHaveAttribute(
       "placeholder",
-      "OpenCode Go",
+      "Nvidia",
     );
 
     fireEvent.change(screen.getByLabelText("API Key"), {

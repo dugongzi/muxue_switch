@@ -467,6 +467,7 @@ export function KimiProviderForm({
         id="provider-form"
         className="space-y-6"
         onSubmit={form.handleSubmit(async (identity) => {
+          if (!isEdit && !PRESETS.some(({ id }) => id === presetId)) return;
           if (!ready || busy) return;
           setBusy(true);
           onSubmittingChange?.(true);
@@ -484,6 +485,7 @@ export function KimiProviderForm({
               name: identity.name.trim(),
               providerKey: key,
               meta: initialData?.meta,
+              presetId,
               presetCategory: category,
               settingsConfig: JSON.stringify({
                 ...config,

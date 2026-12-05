@@ -26,12 +26,15 @@ describe("mcodeProviderPresets", () => {
     }
   });
 
-  it("gives adaptive-thinking Claude models effort options alongside their compat", () => {
-    const pi = piPreset("PackyCode");
-    const mcode = mcodePreset("PackyCode");
+  it("retains a cloud-hosted Claude API with its supported models", () => {
+    const pi = piPreset("Microsoft Foundry");
+    const mcode = mcodePreset("Microsoft Foundry");
     expect(mcode).toBeDefined();
     expect(Object.keys(mcode!.settingsConfig.models)).toEqual(
       pi.settingsConfig.models.map((model) => model.id),
+    );
+    expect(mcode!.settingsConfig.options.baseURL).toBe(
+      "https://YOUR_RESOURCE_NAME.services.ai.azure.com/anthropic",
     );
     const opus = mcode!.settingsConfig.models["claude-opus-5-5"];
     expect(opus.compat).toEqual({ forceAdaptiveThinking: true });

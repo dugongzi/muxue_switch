@@ -594,6 +594,7 @@ export function CopilotProviderForm({
   );
 
   const submit = form.handleSubmit(async (identity) => {
+    if (!isEdit && !PRESETS.some(({ id }) => id === presetId)) return;
     if (!ready || busy) return;
     setBusy(true);
     onSubmittingChange?.(true);

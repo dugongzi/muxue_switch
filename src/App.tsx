@@ -142,7 +142,6 @@ import { refreshAdditiveLiveState } from "@/lib/query/additiveLiveState";
 import OpenClawHealthBanner from "@/components/openclaw/OpenClawHealthBanner";
 import { DEFAULT_VISIBLE_APPS, orderAppIds } from "@/config/appConfig";
 import { EditProviderHost } from "@/components/providers/EditProviderHost";
-import { preloadOnIdle } from "@/lib/preloadOnIdle";
 import { useCreateEditProviderStore } from "@/components/providers/editProviderStore";
 import {
   APP_IDS,
@@ -153,10 +152,8 @@ import {
 
 // Keep the provider page and event listeners ready at startup. Editors, charts
 // and secondary pages are loaded when the user first opens them.
-const loadAddProviderDialog = () =>
-  import("@/components/providers/AddProviderDialog");
-const AddProviderDialog = lazy(() =>
-  loadAddProviderDialog().then((m) => ({
+const PresetDialog = lazy(() =>
+  import("@/components/providers/AddProviderDialog").then((m) => ({
     default: m.AddProviderDialog,
   })),
 );
@@ -256,7 +253,26 @@ function MuxueAccountMenu({
   account: ReturnType<typeof useMuxueProfile>;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const { data: profile, isPending, isError, refetch } = account;
+  const [openingRecharge, setOpeningRecharge] = useState(false);
+  const openRecharge = async () => {
+    setOpeningRecharge(true);
+    try {
+      await invoke("muxue_recharge_open", {
+        title: t("recharge.title"),
+        loadingLabel: t("common.loading"),
+        backLabel: t("common.back"),
+        refreshLabel: t("common.refresh"),
+        internalLabel: t("recharge.internal"),
+        backupLabel: t("recharge.backup"),
+      });
+    } catch (error) {
+      toast.error(String(error));
+    } finally {
+      setOpeningRecharge(false);
+    }
+  };
   const logout = async () => {
     try {
       await invoke("muxue_login_clear");
@@ -288,13 +304,23 @@ function MuxueAccountMenu({
   const date = profile.createdAt ? new Date(profile.createdAt) : null;
   return (
     <>
-      <span
-        className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300"
-        aria-label="账户余额"
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 hover:bg-teal-500/20 focus-visible:ring-2 dark:text-teal-300"
+        title={t("recharge.title")}
+        aria-busy={openingRecharge}
+        disabled={openingRecharge}
+        onClick={() => void openRecharge()}
       >
         <Wallet size={15} aria-hidden="true" />
-        {profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
-      </span>
+        <span className="sr-only">{t("recharge.title")} </span>
+        {openingRecharge ? t("common.loading") : isError || profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
+      </button>
+      {isError && (
+        <Button variant="outline" size="sm" onClick={() => void refetch()}>
+          余额更新失败，重试
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -369,6 +395,9 @@ function App() {
     setMuxueSession((n) => n + 1);
     void muxueAccount.refetch();
   });
+  useTauriEvent("muxue-recharge-refresh", () => {
+    void muxueAccount.refetch();
+  });
   useTauriEvent("muxue-login-error", () => {
     toast.error("登录凭据保存失败，请重试");
   });
@@ -382,11 +411,6 @@ function App() {
   const [promptsApp, setPromptsApp] = useState<AppId>(() =>
     appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude",
   );
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [hasOpenedAdd, setHasOpenedAdd] = useState(false);
-  useEffect(() => {
-    if (isAddOpen) setHasOpenedAdd(true);
-  }, [isAddOpen]);
   // 供应商搜索面板：页头按钮和 ⌘F 都能打开；换应用或离开供应商页就收起
   const [providerSearchOpen, setProviderSearchOpen] = useState(false);
   const [connectionStatusSlot, setConnectionStatusSlot] =
@@ -399,14 +423,11 @@ function App() {
   useEffect(() => {
     setProviderSearchOpen(false);
   }, [activeApp, currentView]);
-  // 供应商页顶部正在看的那格（直连 / 路由 / 聚合），由 SwitchModePanel 报上来。打开新增、
-  // 编辑时记下当时那格（新增记在 formModeView，编辑随供应商记进 editProviderStore），
-  // 表单按它选布局：在聚合那格打开就是聚合的简化表单。
+  // 编辑页沿用打开卡片时的模式，例如聚合模式使用简化表单。
   const [providerModeView, setProviderModeView] = useState<{
     app: AppId;
     view: AppMode;
   } | null>(null);
-  const [formModeView, setFormModeView] = useState<AppMode>();
   const handleProviderModeViewChange = useCallback(
     (app: AppId, view: AppMode) => setProviderModeView({ app, view }),
     [],
@@ -496,8 +517,6 @@ function App() {
 
   // 正在编辑的供应商不放 App 的 state：开关编辑页时不让整个 App 和列表重渲染
   const editProviderStore = useCreateEditProviderStore();
-  // 新增页和编辑页共用的表单很大，启动后空闲时先拉好（编辑页在 EditProviderHost 里预取）
-  useEffect(() => preloadOnIdle(loadAddProviderDialog), []);
   const [usageProvider, setUsageProvider] = useState<Provider | null>(null);
   const [usageModalSession, setUsageModalSession] = useState(0);
   const openUsageScriptModal = useCallback((provider: Provider) => {
@@ -539,11 +558,8 @@ function App() {
   // 换了应用、新面板还没报上来时为 undefined：表单按应用实际生效的模式
   const currentModeView =
     providerModeView?.app === activeApp ? providerModeView.view : undefined;
-  const openAddProvider = (modeView: AppMode | undefined) => {
-    if (activeApp === "qoder") return;
-    setFormModeView(modeView);
-    setIsAddOpen(true);
-  };
+  const [presetsOpen, setPresetsOpen] = useState(false);
+  const openMuxue = () => openPage("muxueLogin");
   const currentAppUsesProxy = modeAppId !== null;
   const isCurrentAppTakeoverActive = modeAppId
     ? takeoverStatus?.[modeAppId] || false
@@ -1092,8 +1108,8 @@ function App() {
   // 添加 / 编辑 / 用量脚本面板只盖住内容区，侧栏还能点。离开当前页就把它们关掉：
   // 面板的 appId 跟着 activeApp 走，开着切应用会把 A 应用的供应商保存进 B 应用
   const closeProviderPanels = () => {
+    setPresetsOpen(false);
     setMuxueEdit(null);
-    setIsAddOpen(false);
     editProviderStore.close();
     setUsageProvider(null);
   };
@@ -1197,9 +1213,11 @@ function App() {
         return;
       }
       if (!navigation.app) return;
+      if (navigation.intent === "add") {
+        openMuxue();
+        return;
+      }
       selectApp(navigation.app);
-      // 托盘先换应用：新应用那格还没报上来，按它实际生效的模式
-      if (navigation.intent === "add") openAddProvider(undefined);
       if (navigation.intent === "needsRoute" && navigation.providerId) {
         setTrayNeedsRoute({
           app: navigation.app,
@@ -1379,7 +1397,7 @@ function App() {
     // CodeBuddy's provider key is the model id sent upstream and is locked in
     // the editor, so a "-copy" key would be an unusable model. Cards hide the
     // action; this guards any other caller.
-    if (activeApp === "codebuddy") return;
+    if (activeApp === "codebuddy" || !provider.category || provider.category === "custom") return;
     if (
       activeApp === "opencode" &&
       provider.category !== "omo" &&
@@ -1657,6 +1675,11 @@ function App() {
         </DropdownMenuTrigger>
       </HoverTip>
       <DropdownMenuContent align="end" className="min-w-[180px]">
+        {currentView === "providers" && !isQoder && (
+          <DropdownMenuItem onSelect={() => setPresetsOpen(true)}>
+            {t("providerPreset.label")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => openPage("sessions")}>
           {t("appPage.viewSessions")}
         </DropdownMenuItem>
@@ -1769,10 +1792,10 @@ function App() {
               variant="solid"
               size="regular"
               data-tour="add-provider"
-              onClick={() => openAddProvider(currentModeView)}
+              onClick={openMuxue}
             >
               <Plus className="h-4 w-4" />
-              {t("provider.addProvider")}
+              {t("provider.addFromMuxue")}
             </Button>
           )}
           {currentView === "providers" && isQoder && (
@@ -1844,7 +1867,7 @@ function App() {
       activeApp === "copilot"
         ? setTerminalProvider
         : undefined,
-    onCreate: () => openAddProvider(currentModeView),
+    onCreate: openMuxue,
     searchOpen: providerSearchOpen,
     onSearchOpenChange: setProviderSearchOpen,
   };
@@ -2194,16 +2217,15 @@ function App() {
       </div>
 
       <Suspense fallback={null}>
-        {(isAddOpen || hasOpenedAdd) && (
-          <AddProviderDialog
-            open={isAddOpen}
-            onOpenChange={setIsAddOpen}
+        {presetsOpen && (
+          <PresetDialog
+            open
+            onOpenChange={setPresetsOpen}
             appId={activeApp}
             onSubmit={addProvider}
-            modeView={formModeView}
+            modeView={currentModeView}
           />
         )}
-
         <EditProviderHost
           store={editProviderStore}
           appId={activeApp}

@@ -746,6 +746,11 @@ export function ClaudeDesktopProviderForm({
   };
 
   const handleSubmit = async (values: ProviderFormData) => {
+    if (
+      !initialData &&
+      !presetEntries.some(({ id }) => id === activePreset?.id)
+    )
+      return;
     if (!values.name.trim()) {
       toast.error(
         t("providerForm.fillSupplierName", {

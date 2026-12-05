@@ -6,6 +6,7 @@ import { PiProviderForm } from "@/components/providers/forms/PiProviderForm";
 import { parse as parseYaml } from "yaml";
 import { http, HttpResponse } from "msw";
 import { server } from "../msw/server";
+import { selectModelTestPreset } from "./piProviderFormTestHelpers";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import { piProviderPresets } from "@/config/piProviderPresets";
 import {
@@ -207,9 +208,7 @@ describe("PiProviderForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     const apiFormat = document.querySelector("#pi-provider-api-select");
     const apiKey = screen.getByLabelText("pi.form.credential");
     const baseUrl = screen.getByLabelText("Base URL");
@@ -270,9 +269,7 @@ describe("PiProviderForm", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
 
     openAdvancedOptions();
     expect(screen.getByText("Headers")).toBeInTheDocument();
@@ -385,9 +382,7 @@ describe("PiProviderForm", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "identity-provider" },
     });
@@ -768,9 +763,7 @@ describe("PiProviderForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     const providerKeyInput = screen.getByPlaceholderText("my-provider");
 
     fireEvent.compositionStart(providerKeyInput);

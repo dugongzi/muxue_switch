@@ -51,23 +51,20 @@ describe("preset model metadata sources", () => {
     }
   });
 
-  it("keeps a partner's own window over the vendor default", () => {
-    // FluxA 转售的百度国际 team 部署：glm-5.2 是 500K，不是原厂的 1M。
+  it("prefers same-address preset metadata over a larger vendor value", () => {
     const modelsDev: ModelsDevResponse = {
-      zhipuai: {
-        api: "https://open.bigmodel.cn/api/paas/v4",
-        models: { "glm-5.2": { limit: { context: 1000000 } } },
-      },
-      openrouter: {
-        models: {
-          "z-ai/glm-5.2": { canonical_model_id: "zhipuai/glm-5.2" },
-        },
+      moonshotai: {
+        api: "https://metadata.example.test/v1",
+        models: { "demo-model": { limit: { context: 1000000 } } },
       },
     };
     expect(
-      resolveModelMetadata("glm-5.2", {
-        baseUrl: "https://api.baiduqianfan.ai/v2/tokenplan/team",
-        presets: codexPresetModelSources(),
+      resolveModelMetadata("demo-model", {
+        baseUrl: "https://metadata.example.test/v1",
+        presets: [{
+          baseUrl: "https://metadata.example.test/v1",
+          models: new Map([["demo-model", { contextWindow: 500000 }]]),
+        }],
         modelsDev,
       })?.contextWindow,
     ).toBe(500000);

@@ -337,6 +337,11 @@ export function GrokBuildProviderForm({
   };
 
   const handleSubmit = async (values: ProviderFormData) => {
+    if (
+      !initialData &&
+      !grokPresetEntries.some(({ id }) => id === selectedPresetId)
+    )
+      return;
     const name = values.name.trim();
 
     // 官方条目：config 快照原样透传（新增时为空），不做自定义模型字段校验，

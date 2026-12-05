@@ -44,6 +44,7 @@ describe("Claude presets only carry provider-owned fields", () => {
       }
     },
   );
+
 });
 
 describe("Claude presets project an endpoint and a credential", () => {

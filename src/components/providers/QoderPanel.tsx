@@ -159,7 +159,7 @@ function QoderEditionPanel({
         onClick={() => setEditing({})}
       >
         <Plus className="h-4 w-4" />
-        {t("provider.addProvider")}
+        {t("providerPreset.label")}
       </Button>
     </>
   );

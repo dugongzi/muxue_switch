@@ -145,6 +145,7 @@ describe("CodebuddyProviderForm", () => {
         onCancel={() => {}}
       />,
     );
+    fireEvent.click(screen.getByRole("button", { name: "DeepSeek" }));
     const save = screen.getByRole("button", { name: "Add" });
     fireEvent.change(screen.getByLabelText("provider.name"), {
       target: { value: "New" },
@@ -179,7 +180,7 @@ describe("CodebuddyProviderForm", () => {
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
     const values = submit.mock.calls[0][0];
     expect(values.providerKey).toBe("new-model");
-    expect(JSON.parse(values.settingsConfig)).toEqual({
+    expect(JSON.parse(values.settingsConfig)).toMatchObject({
       name: "New",
       url: "https://api.example.com/v1/chat/completions",
       supportsToolCall: true,

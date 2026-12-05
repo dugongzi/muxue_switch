@@ -7,6 +7,7 @@ import { UniversalProviderCard } from "./UniversalProviderCard";
 import { UniversalProviderFormModal } from "./UniversalProviderFormModal";
 import { universalProvidersApi } from "@/lib/api";
 import type { UniversalProvider, UniversalProvidersMap } from "@/types";
+import { universalProviderPresets } from "@/config/universalProviderPresets";
 import { deepClone } from "@/utils/deepClone";
 
 export function UniversalProviderPanel() {
@@ -266,7 +267,13 @@ export function UniversalProviderPanel() {
               onEdit={handleEdit}
               onDelete={handleDeleteClick}
               onSync={handleSyncClick}
-              onDuplicate={handleDuplicate}
+              onDuplicate={
+                universalProviderPresets.some(
+                  (preset) => preset.providerType === provider.providerType,
+                )
+                  ? handleDuplicate
+                  : undefined
+              }
             />
           ))}
         </div>

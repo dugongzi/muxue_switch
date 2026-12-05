@@ -3,6 +3,4 @@
  * 先按权重从小到大，权重相同再按显示名排；没登记的权重为 0。
  * 所以负数排在分类前面、正数排在后面，例如 -100 排最前、100 排最后。
  */
-export const PRESET_SORT_WEIGHTS: Record<string, number> = {
-  FastAIToken: 100,
-};
+export const PRESET_SORT_WEIGHTS: Record<string, number> = {};

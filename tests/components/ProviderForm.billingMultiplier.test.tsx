@@ -90,6 +90,7 @@ describe("provider billing multiplier", () => {
         />
       </QueryClientProvider>,
     );
+    fireEvent.click(screen.getByRole("button", { name: "xAI (Grok)" }));
     fireEvent.change(container.querySelector('input[name="name"]')!, {
       target: { value: "Relay" },
     });

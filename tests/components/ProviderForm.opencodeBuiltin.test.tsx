@@ -157,7 +157,7 @@ describe("OpenCode built-in provider editing", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("requires models when creating a new provider", async () => {
+  it("rejects a provider key submitted without selecting a preset", async () => {
     const onSubmit = vi.fn();
     render(
       <QueryClientProvider client={createTestQueryClient()}>
@@ -173,11 +173,6 @@ describe("OpenCode built-in provider editing", () => {
       target: { value: "new-provider" },
     });
     fireEvent.click(screen.getByRole("button", { name: "save-provider" }));
-    await waitFor(() =>
-      expect(toastError).toHaveBeenCalledWith(
-        "opencode.customProviderRequired",
-      ),
-    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

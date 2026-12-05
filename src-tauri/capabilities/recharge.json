@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "recharge",
+  "description": "Local Muxue recharge choices",
+  "windows": ["muxue-recharge"],
+  "permissions": []
+}

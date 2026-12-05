@@ -298,6 +298,7 @@ export function CodebuddyProviderForm({
         id="provider-form"
         className="space-y-6"
         onSubmit={form.handleSubmit(async (identity) => {
+          if (!isEdit && !preset) return;
           if (!ready || busy) return;
           setBusy(true);
           onSubmittingChange?.(true);
@@ -319,6 +320,7 @@ export function CodebuddyProviderForm({
                 providerKey: isEdit
                   ? providerId
                   : `${CODEBUDDY_OFFICIAL_ID_PREFIX}${generateUUID()}`,
+                presetId,
                 presetCategory: "official",
                 settingsConfig: "{}",
               });
@@ -339,6 +341,7 @@ export function CodebuddyProviderForm({
               name: identity.name.trim(),
               meta: initialData?.meta,
               providerKey: isEdit ? providerId : trimmedId,
+              presetId,
               presetCategory: category,
               settingsConfig: JSON.stringify(settings),
             });

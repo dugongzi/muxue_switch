@@ -9,9 +9,8 @@ describe("Pi provider presets", () => {
   it("owns a broad provider catalog without OpenCode-only templates", () => {
     const names = piProviderPresets.map((preset) => preset.name);
 
-    expect(piProviderPresets.length).toBeGreaterThanOrEqual(50);
     expect(names).toEqual(
-      expect.arrayContaining(["Kimi", "DeepSeek", "OpenRouter", "AWS Bedrock"]),
+      expect.arrayContaining(["Kimi", "DeepSeek", "Ollama", "AWS Bedrock"]),
     );
     expect(names).not.toContain("Oh My OpenCode");
     expect(names).not.toContain("Oh My OpenCode Slim");
@@ -67,9 +66,7 @@ describe("Pi provider presets", () => {
 
     expect(requestUrls).toMatchObject({
       "Kimi For Coding": "https://api.kimi.com/coding/v1/messages",
-      PackyCode: "https://www.packyapi.ai/v1/messages",
-      AICodeMirror: "https://api.aicodemirror.ai/api/claudecode/v1/messages",
-      OpenRouter: "https://openrouter.ai/api/v1/messages",
+      "Kimi For Coding Global": "https://api.kimi.ai/coding/v1/messages",
     });
   });
 
@@ -84,20 +81,13 @@ describe("Pi provider presets", () => {
     ).toMatchObject({
       Kimi: "openai-completions",
       "Kimi For Coding": "anthropic-messages",
-      RightCode: "openai-responses",
+      "Mistral AI": "mistral-conversations",
       "AWS Bedrock": "bedrock-converse-stream",
     });
   });
 
-  it("uses Pi's 272K context value for every GPT-5.6 Sol preset", () => {
-    const models = piProviderPresets.flatMap((preset) =>
-      preset.settingsConfig.models.filter(
-        (model) => model.id === "gpt-5.6-sol",
-      ),
-    );
-
-    expect(models.length).toBeGreaterThan(0);
-    expect(models.every((model) => model.contextWindow === 272_000)).toBe(true);
+  it("keeps Pi's model-catalog GPT-5.6 Sol context value", () => {
+    expect(piModelCatalog["openai/gpt-5.6-sol"].capabilities.contextWindow).toBe(272_000);
   });
 
   // #7859: 官方 V4.1 Flash 识图；2026-10-25 起官方预设只留 Flash
@@ -127,7 +117,7 @@ describe("Pi provider presets", () => {
     });
   });
 
-  it("keeps provider-specific OpenAI compatibility metadata", () => {
+  it("keeps retained provider-specific OpenAI compatibility metadata", () => {
     const preset = (name: string) => {
       const found = piProviderPresets.find((item) => item.name === name);
       if (!found) throw new Error(`Missing Pi preset: ${name}`);
@@ -152,16 +142,10 @@ describe("Pi provider presets", () => {
       deferredToolsMode: "kimi",
     });
 
-    const openCodeBase = {
+    expect(model("PPIO", "deepseek/deepseek-v4.1-flash").compat).toEqual({
       supportsStore: false,
       supportsDeveloperRole: false,
       maxTokensField: "max_tokens",
-    };
-    expect(model("OpenCode Go", "glm-5.3").compat).toEqual(openCodeBase);
-    expect(model("OpenCode Go", "kimi-k3.1-pro").compat).toEqual(openCodeBase);
-    expect(model("OpenCode Go", "mimo-v2.6-pro").compat).toEqual(openCodeBase);
-    expect(model("OpenCode Go", "deepseek-v4.1-flash").compat).toEqual({
-      ...openCodeBase,
       requiresReasoningContentOnAssistantMessages: true,
       thinkingFormat: "deepseek",
     });

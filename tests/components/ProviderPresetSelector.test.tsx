@@ -213,10 +213,6 @@ describe("preset helpers", () => {
   it("orders by sort weight within a category, then by name", () => {
     const withWeighted: PresetEntry[] = [
       {
-        id: "fastaitoken",
-        preset: preset("FastAIToken", "aggregator", "https://fastaitoken.com"),
-      },
-      {
         id: "zeta",
         preset: preset("Zeta", "aggregator", "https://zeta.com"),
       },
@@ -227,16 +223,17 @@ describe("preset helpers", () => {
         .find((section) => section.group === "thirdparty")
         ?.items.map((item) => item.row.key);
 
-    // FastAIToken 登记了正权重，排在第三方平台最后
-    expect(thirdpartyRows()).toEqual(["gamma", "zeta", "fastaitoken"]);
-    expect(
-      getVisiblePresetEntries(withWeighted, { query: "", t }).at(-1)?.id,
-    ).toBe("fastaitoken");
+    expect(thirdpartyRows()).toEqual(["gamma", "zeta"]);
 
     // 负权重排在前面
     PRESET_SORT_WEIGHTS.Zeta = -100;
     try {
-      expect(thirdpartyRows()).toEqual(["zeta", "gamma", "fastaitoken"]);
+      expect(thirdpartyRows()).toEqual(["zeta", "gamma"]);
+      PRESET_SORT_WEIGHTS.Zeta = 100;
+      expect(thirdpartyRows()).toEqual(["gamma", "zeta"]);
+      expect(
+        getVisiblePresetEntries(withWeighted, { query: "", t }).at(-1)?.id,
+      ).toBe("zeta");
     } finally {
       delete PRESET_SORT_WEIGHTS.Zeta;
     }
@@ -362,7 +359,7 @@ describe("preset families", () => {
       dimension: "region",
     });
     // 两维都没写：用域名区分
-    expect(layoutOf(claude, "sudocode")).toEqual({
+    expect(presetVersionLayout(entries.slice(0, 2))).toEqual({
       kind: "single",
       dimension: null,
     });
@@ -486,11 +483,9 @@ describe("ProviderPresetSelector", () => {
     render(<TwoSteps onPresetChange={onPresetChange} />);
 
     const host = await screen.findByTestId("host");
-    // 自定义配置固定第一行；其余按分类分段（账号登录 → 模型厂商 → 第三方平台 → 云服务商 → 本地），段内按名称
-    const rows = within(host)
-      .getAllByRole("button")
-      .filter((button) => !button.hasAttribute("aria-pressed"));
-    expect(rows[0]).toHaveTextContent("providerPreset.custom");
+    expect(
+      within(host).queryByRole("button", { name: "providerPreset.custom" }),
+    ).toBeNull();
     expect(
       within(host)
         .getAllByRole("heading")
@@ -843,7 +838,7 @@ describe("ProviderPresetSelector", () => {
     expect(onPresetChange).toHaveBeenLastCalledWith("kimi-coding");
   });
 
-  it("offers the custom config when nothing matches", async () => {
+  it("shows an empty result without a creation action when nothing matches", async () => {
     const user = userEvent.setup();
     const onPresetChange = vi.fn();
     render(<TwoSteps onPresetChange={onPresetChange} />);
@@ -855,9 +850,10 @@ describe("ProviderPresetSelector", () => {
       }),
       "nothing-here",
     );
-    await user.click(
-      within(host).getByRole("button", { name: "providerPreset.useCustom" }),
-    );
-    await waitFor(() => expect(onPresetChange).toHaveBeenCalledWith("custom"));
+    expect(within(host).getByText("providerPreset.noResults")).toBeVisible();
+    expect(
+      within(host).queryByRole("button", { name: "providerPreset.useCustom" }),
+    ).toBeNull();
+    expect(onPresetChange).not.toHaveBeenCalled();
   });
 });

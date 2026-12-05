@@ -1360,6 +1360,7 @@ export function PiProviderForm({
   );
 
   const submit = async (identity: ProviderFormData) => {
+    if (!isEdit && !presetEntries.some(({ id }) => id === selectedPresetId)) return;
     onSubmittingChange?.(true);
     setFormError(null);
     try {

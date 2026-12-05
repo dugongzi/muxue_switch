@@ -86,17 +86,21 @@ export function UniversalProviderFormModal({
       setSelectedPreset(preset || null);
     } else {
       // 新建模式：使用传入的预设或默认选择第一个预设
-      const defaultPreset = initialPreset || universalProviderPresets[0];
-      setSelectedPreset(defaultPreset);
-      setName(defaultPreset.name);
+      const defaultPreset = initialPreset
+        ? universalProviderPresets.find(
+            (preset) => preset.providerType === initialPreset.providerType,
+          )
+        : universalProviderPresets[0];
+      setSelectedPreset(defaultPreset ?? null);
+      setName(defaultPreset?.name ?? "");
       setBaseUrl("");
       setApiKey("");
-      setWebsiteUrl(defaultPreset.websiteUrl || "");
+      setWebsiteUrl(defaultPreset?.websiteUrl ?? "");
       setNotes("");
-      setClaudeEnabled(defaultPreset.defaultApps.claude);
-      setCodexEnabled(defaultPreset.defaultApps.codex);
-      setGeminiEnabled(defaultPreset.defaultApps.gemini);
-      setModels(deepClone(defaultPreset.defaultModels));
+      setClaudeEnabled(defaultPreset?.defaultApps.claude ?? false);
+      setCodexEnabled(defaultPreset?.defaultApps.codex ?? false);
+      setGeminiEnabled(defaultPreset?.defaultApps.gemini ?? false);
+      setModels(deepClone(defaultPreset?.defaultModels ?? {}));
     }
   }, [editingProvider, initialPreset, isOpen]);
 
@@ -187,107 +191,37 @@ requires_openai_auth = true`;
     };
   }, [geminiEnabled, baseUrl, apiKey, models.gemini]);
 
-  // 提交表单
-  const handleSubmit = useCallback(() => {
-    if (!name.trim() || !baseUrl.trim() || !apiKey.trim()) {
-      return;
-    }
-
-    const provider: UniversalProvider = editingProvider
-      ? {
-          ...editingProvider,
-          name: name.trim(),
-          baseUrl: baseUrl.trim(),
-          apiKey: apiKey.trim(),
-          websiteUrl: websiteUrl.trim() || undefined,
-          notes: notes.trim() || undefined,
-          apps: {
-            claude: claudeEnabled,
-            codex: codexEnabled,
-            gemini: geminiEnabled,
-          },
-          models,
-        }
-      : createUniversalProviderFromPreset(
-          selectedPreset || universalProviderPresets[0],
-          crypto.randomUUID(),
-          baseUrl.trim(),
-          apiKey.trim(),
-          name.trim(),
-        );
-
-    // 如果是新建，更新应用启用状态和模型
-    if (!editingProvider) {
-      provider.apps = {
-        claude: claudeEnabled,
-        codex: codexEnabled,
-        gemini: geminiEnabled,
-      };
-      provider.models = models;
-      provider.websiteUrl = websiteUrl.trim() || undefined;
-      provider.notes = notes.trim() || undefined;
-    }
-
-    onSave(provider);
-    onClose();
-  }, [
-    editingProvider,
-    name,
-    baseUrl,
-    apiKey,
-    websiteUrl,
-    notes,
-    claudeEnabled,
-    codexEnabled,
-    geminiEnabled,
-    models,
-    selectedPreset,
-    onSave,
-    onClose,
-  ]);
-
   // 构建 provider 对象的辅助函数
   const buildProvider = useCallback((): UniversalProvider | null => {
     if (!name.trim() || !baseUrl.trim() || !apiKey.trim()) {
       return null;
     }
 
-    const provider: UniversalProvider = editingProvider
-      ? {
-          ...editingProvider,
-          name: name.trim(),
-          baseUrl: baseUrl.trim(),
-          apiKey: apiKey.trim(),
-          websiteUrl: websiteUrl.trim() || undefined,
-          notes: notes.trim() || undefined,
-          apps: {
-            claude: claudeEnabled,
-            codex: codexEnabled,
-            gemini: geminiEnabled,
-          },
-          models,
-        }
-      : createUniversalProviderFromPreset(
-          selectedPreset || universalProviderPresets[0],
-          crypto.randomUUID(),
-          baseUrl.trim(),
-          apiKey.trim(),
-          name.trim(),
-        );
-
-    // 如果是新建，更新应用启用状态和模型
-    if (!editingProvider) {
-      provider.apps = {
+    let provider = editingProvider;
+    if (!provider) {
+      if (!selectedPreset || !universalProviderPresets.includes(selectedPreset))
+        return null;
+      provider = createUniversalProviderFromPreset(
+        selectedPreset,
+        crypto.randomUUID(),
+        baseUrl.trim(),
+        apiKey.trim(),
+      );
+    }
+    return {
+      ...provider,
+      name: name.trim(),
+      baseUrl: baseUrl.trim(),
+      apiKey: apiKey.trim(),
+      websiteUrl: websiteUrl.trim() || undefined,
+      notes: notes.trim() || undefined,
+      apps: {
         claude: claudeEnabled,
         codex: codexEnabled,
         gemini: geminiEnabled,
-      };
-      provider.models = models;
-      provider.websiteUrl = websiteUrl.trim() || undefined;
-      provider.notes = notes.trim() || undefined;
-    }
-
-    return provider;
+      },
+      models,
+    };
   }, [
     editingProvider,
     name,
@@ -301,6 +235,13 @@ requires_openai_auth = true`;
     models,
     selectedPreset,
   ]);
+
+  const handleSubmit = () => {
+    const provider = buildProvider();
+    if (!provider) return;
+    onSave(provider);
+    onClose();
+  };
 
   // 打开保存并同步确认弹窗
   const handleSaveAndSyncClick = useCallback(() => {

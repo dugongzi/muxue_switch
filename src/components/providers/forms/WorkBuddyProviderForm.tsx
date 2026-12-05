@@ -427,6 +427,8 @@ export function WorkBuddyProviderForm({
         id="provider-form"
         className="space-y-6"
         onSubmit={form.handleSubmit(async (identity) => {
+          if (!isEdit && !PRESET_ENTRIES.some(({ id }) => id === presetId))
+            return;
           if (!ready || busy) return;
           setBusy(true);
           onSubmittingChange?.(true);
@@ -447,6 +449,7 @@ export function WorkBuddyProviderForm({
                 providerKey: isEdit
                   ? providerId
                   : officialKey(existing?.providers ?? {}),
+                presetId,
                 presetCategory: "official",
                 settingsConfig: "{}",
               });
@@ -467,6 +470,7 @@ export function WorkBuddyProviderForm({
               name: identity.name.trim(),
               meta: initialData?.meta,
               providerKey: isEdit ? providerId : providerKey,
+              presetId,
               presetCategory: category,
               settingsConfig: JSON.stringify(cleaned),
             });

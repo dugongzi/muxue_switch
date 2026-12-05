@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProviderForm } from "@/components/providers/forms/ProviderForm";
 import { codexProviderPresets } from "@/config/codexProviderPresets";
 import { geminiProviderPresets } from "@/config/geminiProviderPresets";
-import { grokBuildProviderPresets } from "@/config/grokBuildProviderPresets";
+
 import type { AppId } from "@/lib/api";
 import { server } from "../msw/server";
 import { createTestQueryClient } from "../utils/testQueryClient";
@@ -136,7 +136,7 @@ describe("新增对话框的草稿投影", () => {
     projectAsLive();
   });
 
-  it("Codex：打开、选预设、切回自定义，显示内容始终等于底", async () => {
+  it("Codex：打开、选择并切换预设，显示内容始终等于底", async () => {
     const bases: Base[] = [];
     renderForm("codex", bases);
 
@@ -153,19 +153,19 @@ describe("新增对话框的草稿投影", () => {
     await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
 
     seen = bases.length;
-    clickPreset("providerPreset.custom");
+    clickPreset("DeepSeek");
     base = await nextBase(bases, seen);
     expect(String(base!.config)).not.toContain("nvidia");
     await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
   });
 
-  it("Gemini：选预设、切回自定义后，全局设置仍在显示内容和底里", async () => {
+  it("Gemini：选择正式预设后，全局设置仍在显示内容和底里", async () => {
     const bases: Base[] = [];
     renderForm("gemini", bases);
     await nextBase(bases, 0);
 
     const preset = geminiProviderPresets.find(
-      (item) => item.category !== "official",
+      (item) => item.name === "Google Official",
     )!;
     let seen = bases.length;
     clickPreset(preset.name);
@@ -174,12 +174,6 @@ describe("新增对话框的草稿投影", () => {
       "docker",
     );
 
-    seen = bases.length;
-    clickPreset("providerPreset.custom");
-    base = await nextBase(bases, seen);
-    expect((base!.env as Record<string, unknown>).GEMINI_SANDBOX).toBe(
-      "docker",
-    );
     await waitFor(() =>
       expect(
         editorTexts().some((text) => text.includes("GEMINI_SANDBOX=docker")),
@@ -192,9 +186,8 @@ describe("新增对话框的草稿投影", () => {
     renderForm("grokbuild", bases);
     await nextBase(bases, 0);
 
-    const preset = grokBuildProviderPresets[0];
     const seen = bases.length;
-    clickPreset(preset.nameKey ?? preset.name);
+    clickPreset("xAI (Grok)");
     const base = await nextBase(bases, seen);
     await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
 

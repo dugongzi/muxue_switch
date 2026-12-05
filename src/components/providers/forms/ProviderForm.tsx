@@ -1074,10 +1074,9 @@ function ProviderFormFull({
         preset,
       }));
     } else if (appId === "zcode") {
-      return zcodeProviderPresets.map<PresetEntry>((preset, index) => ({
-        id: `zcode-${index}`,
-        preset,
-      }));
+      return zcodeProviderPresets
+        .map<PresetEntry>((preset, index) => ({ id: `zcode-${index}`, preset }))
+        .filter(({ preset }) => preset.category !== "custom");
     }
     return providerPresets
       .map<PresetEntry>((preset, index) => ({
@@ -1515,6 +1514,7 @@ function ProviderFormFull({
     (appId === "claude" || appId === "codex") && category !== "official";
 
   const handleSubmit = async (values: ProviderFormData) => {
+    if (!initialData && !selectedPresetEntry) return;
     if (
       supportsBillingMultiplier &&
       !isValidBillingMultiplier(billingMultiplier)

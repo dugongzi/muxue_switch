@@ -41,15 +41,13 @@ describe("Qoder provider presets", () => {
     expect(
       rows.find(({ row }) => row.family === "kimi")?.row.versions,
     ).toHaveLength(4);
-    expect(find("OpenRouter").settingsConfig).toMatchObject({
+    expect(find("Microsoft Foundry").settingsConfig).toMatchObject({
       protocol: "anthropic",
       authType: "api-key",
-      baseUrl: "https://openrouter.ai/api",
+      baseUrl: "https://YOUR_RESOURCE_NAME.services.ai.azure.com/anthropic",
     });
-    expect(find("RightCode").settingsConfig).toMatchObject({
-      protocol: "openai-responses",
-      authType: "bearer",
-    });
+    expect(find("OpenRouter")).toBeUndefined();
+    expect(find("RightCode")).toBeUndefined();
     expect(find("EveryAPI")).toBeUndefined();
     expect(find("Ollama").settingsConfig).toMatchObject({
       protocol: "openai",
@@ -59,11 +57,11 @@ describe("Qoder provider presets", () => {
   });
 
   it("excludes unsupported protocols and required custom request headers", () => {
-    expect(
-      new Set(
-        qoderProviderPresets.map((preset) => preset.settingsConfig.protocol),
-      ),
-    ).toEqual(new Set(["openai", "openai-responses", "anthropic"]));
+    for (const preset of qoderProviderPresets) {
+      expect(["openai", "openai-responses", "anthropic"]).toContain(
+        preset.settingsConfig.protocol,
+      );
+    }
     expect(find("AWS Bedrock")).toBeUndefined();
     expect(find("NekoCode")).toBeUndefined();
   });

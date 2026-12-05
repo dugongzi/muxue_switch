@@ -8,7 +8,11 @@ import { server } from "../msw/server";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import { piThinkingProfiles } from "@/config/piThinkingProfiles";
 import { waitForOverlayTransition } from "../utils/overlayTransition";
-import { ompNode, openAdvancedOptions } from "./piProviderFormTestHelpers";
+import {
+  selectModelTestPreset,
+  ompNode,
+  openAdvancedOptions,
+} from "./piProviderFormTestHelpers";
 
 const TAURI_ENDPOINT = "http://tauri.local";
 
@@ -87,9 +91,7 @@ describe("PiProviderForm model fetching", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByLabelText("pi.form.credential"), {
       target: { value: "literal-key" },
     });
@@ -174,9 +176,7 @@ describe("PiProviderForm model fetching", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByLabelText("pi.form.credential"), {
       target: { value: "literal-key" },
     });
@@ -239,9 +239,7 @@ describe("PiProviderForm model fetching", () => {
         onCancel={() => {}}
       />,
     );
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByLabelText("pi.form.credential"), {
       target: { value: "literal-key" },
     });
@@ -290,9 +288,7 @@ describe("PiProviderForm model fetching", () => {
         onCancel={() => {}}
       />,
     );
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByLabelText("pi.form.credential"), {
       target: { value: "literal-key" },
     });
@@ -392,9 +388,7 @@ describe("PiProviderForm model fetching", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "autofilled-provider" },
     });
@@ -474,9 +468,7 @@ describe("PiProviderForm model fetching", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "autofilled-provider" },
     });
@@ -552,9 +544,7 @@ describe("PiProviderForm model fetching", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "my-moonshot" },
     });
@@ -614,7 +604,7 @@ describe("PiProviderForm model fetching", () => {
     }
 
     async function fillCustomProvider(
-      user: User,
+      _user: User,
       appId: "pi" | "omp",
     ): Promise<HTMLTextAreaElement> {
       render(
@@ -625,9 +615,7 @@ describe("PiProviderForm model fetching", () => {
           onCancel={() => {}}
         />,
       );
-      await user.click(
-        screen.getByRole("button", { name: "providerPreset.custom" }),
-      );
+      selectModelTestPreset();
       fireEvent.change(screen.getByLabelText("pi.form.credential"), {
         target: { value: "literal-key" },
       });

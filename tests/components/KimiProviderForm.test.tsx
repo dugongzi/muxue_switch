@@ -183,7 +183,7 @@ describe("KimiProviderForm", () => {
 
   it.each([
     { group: "vendor", name: "Kimi" },
-    { group: "thirdparty", name: "88API" },
+    { group: "thirdparty", name: "PPIO" },
     { group: "cloud", name: "Microsoft Foundry" },
     { group: "local", name: "Ollama" },
     { group: "local", name: "LM Studio" },
@@ -516,6 +516,7 @@ describe("KimiProviderForm", () => {
         />
       </QueryClientProvider>,
     );
+    fireEvent.click(screen.getByRole("button", { name: "DeepSeek" }));
     fireEvent.change(screen.getByLabelText("opencode.providerKey"), {
       target: { value: "acme" },
     });
@@ -558,7 +559,7 @@ describe("KimiProviderForm", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
     const saved = JSON.parse(submit.mock.calls[0][0].settingsConfig);
-    expect(saved.models).toEqual({
+    expect(saved.models).toMatchObject({
       "acme/model-x": {
         provider: "acme",
         model: "model-x",

@@ -144,6 +144,7 @@ describe("AddProviderDialog", () => {
     stackLayoutCallbacks = [];
     mockFormValues = {
       name: "Test Provider",
+      presetId: "claude-0",
       websiteUrl: "https://provider.example.com",
       settingsConfig: JSON.stringify({ env: {}, config: {} }),
       meta: {
@@ -175,7 +176,7 @@ describe("AddProviderDialog", () => {
     );
     expect(
       screen
-        .getByRole("heading", { name: "provider.addNewProvider" })
+        .getByRole("heading", { name: "providerPreset.label" })
         .closest(".bg-app"),
     ).toHaveStyle({ opacity: "1" });
     expect(screen.getByText("common.loading")).toBeInTheDocument();
@@ -185,7 +186,7 @@ describe("AddProviderDialog", () => {
       resolveView({ settings: {}, inactive: [] });
     });
     const heading = screen.getByRole("heading", {
-      name: "provider.addNewProvider",
+      name: "providerPreset.label",
     });
     expect(heading.closest(".bg-app")).toHaveStyle({ opacity: "1" });
     fireEvent.click(screen.getByRole("button", { name: "pick-preset" }));
@@ -277,6 +278,7 @@ describe("AddProviderDialog", () => {
 
     mockFormValues = {
       name: "Base URL Provider",
+      presetId: "claude-0",
       websiteUrl: "",
       settingsConfig: JSON.stringify({
         env: { ANTHROPIC_BASE_URL: "https://claude.base" },
@@ -322,6 +324,7 @@ describe("AddProviderDialog", () => {
       mockProjectedDraft = draft;
       mockFormValues = {
         name: "Draft",
+        presetId: `${appId}-0`,
         websiteUrl: "",
         settingsConfig: JSON.stringify(projected),
       };
@@ -354,6 +357,7 @@ describe("AddProviderDialog", () => {
     mockProjectedBase = null;
     mockFormValues = {
       name: "Draft",
+      presetId: "codex-0",
       websiteUrl: "",
       settingsConfig: JSON.stringify({ auth: {}, config: "" }),
     };
@@ -450,11 +454,18 @@ describe("AddProviderDialog", () => {
     });
   });
 
-  it("新建 Grok Build 自定义供应商时不补默认 Grok 图标", async () => {
+  it.each([
+    undefined,
+    "custom",
+    "grokbuild-99999",
+    "grokbuild-0extra",
+    "codex-0",
+  ])("拒绝非法 Grok Build 创建预设 %s", async (presetId) => {
     const handleSubmit = vi.fn().mockResolvedValue(undefined);
 
     mockFormValues = {
       name: "tes 1",
+      presetId,
       websiteUrl: "",
       icon: "",
       iconColor: "",
@@ -484,11 +495,7 @@ context_window = 500000
 
     fireEvent.click(await screen.findByRole("button", { name: "common.add" }));
 
-    await waitFor(() => expect(handleSubmit).toHaveBeenCalledTimes(1));
-
-    const submitted = handleSubmit.mock.calls[0][0];
-    expect(submitted.icon).toBeUndefined();
-    expect(submitted.iconColor).toBeUndefined();
+    expect(handleSubmit).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -533,6 +540,7 @@ context_window = 500000
     const handleSubmit = vi.fn().mockResolvedValue(undefined);
     mockFormValues = {
       name: "Pi Provider",
+      presetId: "pi-0",
       providerKey: "pi-provider",
       websiteUrl: "",
       settingsConfig: JSON.stringify({
@@ -683,6 +691,7 @@ context_window = 500000
   });
 
   it("does not close a newly opened dialog when a previous app save resolves late", async () => {
+    mockFormValues.presetId = "codex-0";
     let resolveSave!: () => void;
     const handleSubmit = vi.fn(
       () =>

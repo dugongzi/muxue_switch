@@ -265,6 +265,7 @@ describe("native OpenCode provider form", () => {
           />
         </QueryClientProvider>,
       );
+      fireEvent.click(screen.getByRole("button", { name: "DeepSeek" }));
       const full = {
         providers: {
           custom: {

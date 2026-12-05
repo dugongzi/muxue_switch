@@ -46,6 +46,42 @@ const makeProvider = (id: string, apiKey: string): UniversalProvider => ({
 });
 
 describe("UniversalProviderFormModal state reset", () => {
+  it("rejects a retired gateway template but saves the same type when editing", () => {
+    const save = vi.fn();
+    const legacy = {
+      ...makeProvider("legacy", "test-key"),
+      providerType: "custom_gateway",
+    };
+    const props = { isOpen: true, onSave: save, onClose: vi.fn() };
+    const { rerender, getByRole } = render(
+      <UniversalProviderFormModal
+        {...props}
+        initialPreset={{
+          name: "Gateway",
+          providerType: "custom_gateway",
+          defaultApps: legacy.apps,
+          defaultModels: {},
+        }}
+      />,
+    );
+    for (const [id, value] of [
+      ["name", legacy.name],
+      ["baseUrl", legacy.baseUrl],
+      ["apiKey", legacy.apiKey],
+    ]) {
+      fireEvent.change(document.getElementById(id)!, { target: { value } });
+    }
+    fireEvent.click(getByRole("button", { name: /common.add|添加/ }));
+    expect(save).not.toHaveBeenCalled();
+    rerender(
+      <UniversalProviderFormModal {...props} editingProvider={legacy} />,
+    );
+    fireEvent.click(getByRole("button", { name: /common.add|添加/ }));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "legacy", providerType: "custom_gateway" }),
+    );
+  });
+
   it("resets showApiKey to password mode when switching providers or reopening", () => {
     const first = makeProvider("p1", "sk-first");
     const second = makeProvider("p2", "sk-second");

@@ -10,7 +10,7 @@ interface UniversalProviderCardProps {
   onEdit: (provider: UniversalProvider) => void;
   onDelete: (id: string) => void;
   onSync: (id: string) => void;
-  onDuplicate: (provider: UniversalProvider) => void;
+  onDuplicate?: (provider: UniversalProvider) => void;
 }
 
 export function UniversalProviderCard({
@@ -62,21 +62,25 @@ export function UniversalProviderCard({
               <RefreshCw className="h-4 w-4" />
             </Button>
           </HoverTip>
-          <HoverTip
-            content={t("universalProvider.duplicate", { defaultValue: "复制" })}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => onDuplicate(provider)}
-              aria-label={t("universalProvider.duplicate", {
+          {onDuplicate && (
+            <HoverTip
+              content={t("universalProvider.duplicate", {
                 defaultValue: "复制",
               })}
             >
-              <Copy className="h-4 w-4" />
-            </Button>
-          </HoverTip>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => onDuplicate(provider)}
+                aria-label={t("universalProvider.duplicate", {
+                  defaultValue: "复制",
+                })}
+              >
+                <Copy className="h-4 w-4" />
+              </Button>
+            </HoverTip>
+          )}
           <HoverTip content={t("common.edit", { defaultValue: "编辑" })}>
             <Button
               variant="ghost"

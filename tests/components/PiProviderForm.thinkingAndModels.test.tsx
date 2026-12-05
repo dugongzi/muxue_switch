@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PiProviderForm } from "@/components/providers/forms/PiProviderForm";
 import { renderWithQueryClient as render } from "../utils/testQueryClient";
-import { completeModel } from "./piProviderFormTestHelpers";
+import {
+  selectModelTestPreset,
+  completeModel,
+} from "./piProviderFormTestHelpers";
 
 vi.mock("@/components/JsonEditor", () => ({
   default: ({
@@ -54,9 +57,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "limited-provider" },
     });
@@ -136,9 +137,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "invalid-limits" },
     });
@@ -189,9 +188,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "verified-provider" },
     });
@@ -238,6 +235,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
     expect(submitted.providerKey).toBe("verified-provider");
     expect(JSON.parse(submitted.settingsConfig)).toEqual({
       name: "Verified provider",
+      apiKey: "ollama",
       api: "openai-completions",
       baseUrl: "https://api.example.com/v1",
       models: [
@@ -557,9 +555,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     await user.click(screen.getByRole("button", { name: "pi.form.addModel" }));
     fireEvent.change(screen.getByLabelText("pi.form.modelId"), {
       target: { value: "gpt-5.6-sol" },
@@ -604,9 +600,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     await user.click(screen.getByRole("button", { name: "pi.form.addModel" }));
     fireEvent.change(screen.getByLabelText("pi.form.modelId"), {
       target: { value: "gpt-5.6-sol" },
@@ -647,9 +641,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     await user.click(screen.getByRole("button", { name: "pi.form.addModel" }));
     fireEvent.change(screen.getByLabelText("pi.form.modelId"), {
       target: { value: "gpt-5.6-sol" },
@@ -690,9 +682,7 @@ describe("PiProviderForm thinking maps and model capabilities", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "providerPreset.custom" }),
-    );
+    selectModelTestPreset();
     fireEvent.change(screen.getByPlaceholderText("my-provider"), {
       target: { value: "json-provider" },
     });

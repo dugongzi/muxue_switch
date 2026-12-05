@@ -1,12 +1,17 @@
 (() => {
   if (window.top !== window || location.origin !== 'https://v2.muxueai.pro') return;
-  // 每个新窗口只清一次站点的旧登录标记，不干扰本轮登录后的跳转。
-  if (location.pathname === '/login' && sessionStorage.getItem('cc-switch-login-attempt') !== '__LOGIN_CALLBACK__') {
-    localStorage.removeItem('auth_user');
-    localStorage.removeItem('auth_token');
-    sessionStorage.setItem('cc-switch-login-attempt', '__LOGIN_CALLBACK__');
-  }
   let reported = false;
+  let pendingToken;
+  function reportAfterReturn() {
+    // The site writes its user summary before its router enters the dashboard.
+    if (/^\/(?:dashboard|profile|admin\/[^/]+)\/?$/.test(location.pathname) && localStorage.getItem('auth_user')) {
+      reported = true;
+      location.replace('__LOGIN_CALLBACK__#' + new URLSearchParams({ token: pendingToken }));
+      pendingToken = undefined;
+      return;
+    }
+    setTimeout(reportAfterReturn, 150);
+  }
   function isLoginResponse(address) {
     try {
       const url = new URL(address, location.href);
@@ -16,8 +21,9 @@
   function finish(body) {
     const token = body?.data?.access_token;
     if (reported || typeof token !== 'string' || !token.trim()) return;
-    reported = true;
-    location.replace('__LOGIN_CALLBACK__#' + new URLSearchParams({ token }));
+    const waiting = pendingToken !== undefined;
+    pendingToken = token;
+    if (!waiting) reportAfterReturn();
   }
   const fetch = window.fetch.bind(window);
   window.fetch = async (...args) => {
@@ -33,11 +39,4 @@
     }, { once: true });
     return send.apply(this, args);
   };
-  // 站点已恢复会话但未经过登录响应时，使用其现有刷新接口。
-  setTimeout(() => {
-    if (!reported && localStorage.getItem('auth_user')) {
-      fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'same-origin' })
-        .then(r => r.ok ? r.json() : null).then(finish).catch(() => {});
-    }
-  }, 3000);
 })();

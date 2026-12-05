@@ -7,7 +7,7 @@ import { iconMetadata } from "@/icons/extracted/metadata";
 
 describe("ProviderIconBox", () => {
   it("lets icons with their own solid background fill the box", () => {
-    const { container } = render(<ProviderIconBox icon="88api" name="88API" />);
+    const { container } = render(<ProviderIconBox icon="astron" name="Astron" />);
     const box = container.firstElementChild as HTMLElement;
     const img = box.querySelector("img") as HTMLImageElement;
 
@@ -19,7 +19,7 @@ describe("ProviderIconBox", () => {
 
   it("keeps transparent logos small and centered inside a bordered box", () => {
     const { container } = render(
-      <ProviderIconBox icon="dmxapi" name="DMXAPI" />,
+      <ProviderIconBox icon="atlascloud" name="AtlasCloud" />,
     );
     const box = container.firstElementChild as HTMLElement;
     const img = box.querySelector("img") as HTMLImageElement;
@@ -27,6 +27,11 @@ describe("ProviderIconBox", () => {
     expect(box.className).toContain("border-border");
     expect(img.style.width).toBe("22px");
     expect(img.className).toContain("object-contain");
+  });
+
+  it("renders saved cards with a retired icon using their own initials", () => {
+    const { getByTitle } = render(<ProviderIconBox icon="removed-relay-icon" name="My Relay" />);
+    expect(getByTitle("My Relay")).toHaveTextContent("MR");
   });
 
   it("only marks icons that exist in the icon index", () => {
