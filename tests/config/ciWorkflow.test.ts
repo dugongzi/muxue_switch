@@ -64,7 +64,10 @@ const releaseWorkflow = parse(
         with?: Record<string, string>;
       }>;
     };
-    "macos-binary": { environment: string };
+    "macos-binary": {
+      environment: string;
+      steps: Array<{ run?: string; env?: Record<string, string> }>;
+    };
     "macos-release": {
       environment?: string;
       steps: Array<{
@@ -459,11 +462,7 @@ describe("release workflow contracts", () => {
       /APPLE_ID|APPLE_PASSWORD|APPLE_TEAM_ID|stapler|spctl/,
     );
     expect(
-      (
-        releaseWorkflow.jobs["macos-binary"] as {
-          steps: Array<{ run?: string; env?: Record<string, string> }>;
-        }
-      ).steps
+      releaseWorkflow.jobs["macos-binary"].steps
         .map((step) => `${step.run ?? ""} ${JSON.stringify(step.env ?? {})}`)
         .join("\n"),
     ).not.toMatch(/APPLE_ID|APPLE_PASSWORD|APPLE_TEAM_ID|codesign/);
@@ -570,7 +569,12 @@ describe("release workflow contracts", () => {
       ).toBe(true);
       expect(JSON.stringify(manifest)).not.toMatch(/darwin|macOS|\.dmg/);
     } finally {
-      rmSync(temp, { recursive: true, force: true });
+      rmSync(temp, {
+        recursive: true,
+        force: true,
+        maxRetries: 5,
+        retryDelay: 100,
+      });
     }
   });
 
