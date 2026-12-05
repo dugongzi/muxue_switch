@@ -65,8 +65,13 @@ jobs:
             readme:
               - "README*.md"
             frontend_contracts:
-              # 纯 Rust PR 也检查 CI 路径覆盖，防止新增平台代码后静默漏检。
+              # 纯 Rust PR 检查 CI 路径覆盖；release workflow、公钥/签名 key 准备和 macOS 用户文案运行契约测试。
               - "src-tauri/**/*.rs"
+              - ".github/workflows/release.yml"
+              - ".github/actions/prepare-tauri-signing-key/action.yml"
+              - "src-tauri/tauri.conf.json"
+              - "README*.md"
+              - "docs/user-manual/**/*.md"
             backend:
               - "src-tauri/**"
               - "tests/config/*.json"

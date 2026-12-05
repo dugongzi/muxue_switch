@@ -123,9 +123,7 @@ brew upgrade --cask cc-switch
 
 **Method 2: Manual Download**
 
-Download `MUXUE-Switch-v{version}-macOS.dmg` (recommended) or `.zip` from the [Releases](../../releases) page. It's a Universal build that runs natively on both Apple Silicon and Intel Macs.
-
-> **Note**: MUXUE Switch for macOS is code-signed and notarized by Apple. You can install and open it directly.
+Download `MUXUE-Switch-v{version}-macOS.dmg` from the [Releases](../../releases) page. It's a Universal build that runs natively on both Apple Silicon and Intel Macs. The app is not signed with an Apple Developer ID or notarized; follow macOS's on-screen instructions the first time you open it.
 
 ### Arch Linux Users
 

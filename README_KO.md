@@ -123,9 +123,8 @@ brew upgrade --cask cc-switch
 
 **방법 2: 수동 다운로드**
 
-[Releases](../../releases) 페이지에서 `MUXUE-Switch-v{version}-macOS.dmg`(권장) 또는 `.zip`을 다운로드하세요. Apple Silicon과 Intel Mac 모두에서 네이티브로 실행되는 유니버설 빌드입니다.
+[Releases](../../releases) 페이지에서 `MUXUE-Switch-v{version}-macOS.dmg`를 다운로드하세요. Apple Silicon과 Intel Mac 모두에서 네이티브로 실행되는 유니버설 빌드입니다. 처음 실행할 때 macOS 안내에 따라 실행을 허용하세요.
 
-> **참고**: macOS용 MUXUE Switch는 코드 서명되어 있고 Apple의 공증을 받았습니다. 바로 설치하고 열 수 있습니다.
 
 ### Arch Linux 사용자
 

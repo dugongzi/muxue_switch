@@ -123,9 +123,8 @@ brew upgrade --cask cc-switch
 
 **Yöntem 2: Elle indirme**
 
-[Releases](../../releases) sayfasından `MUXUE-Switch-v{version}-macOS.dmg` (önerilir) veya `.zip` dosyasını indirin. Bu bir Universal derlemedir ve hem Apple Silicon hem de Intel Mac'lerde yerel olarak çalışır.
+[Releases](../../releases) sayfasından `MUXUE-Switch-v{version}-macOS.dmg` dosyasını indirin. Bu Universal derleme hem Apple Silicon hem de Intel Mac'lerde yerel olarak çalışır. İlk açılışta macOS yönergelerini izleyerek çalıştırmaya izin verin.
 
-> **Not**: macOS için MUXUE Switch, Apple tarafından kod imzalı ve noter onaylıdır. Doğrudan kurup açabilirsiniz.
 
 ### Arch Linux Kullanıcıları
 
