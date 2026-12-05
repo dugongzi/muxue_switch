@@ -1,0 +1,26 @@
+{
+  "version": "4.0.48",
+  "items": [
+    {
+      "type": "new",
+      "zh": "登录沐雪后，可从模型列表选择模型并创建供应商",
+      "zh-TW": "登入沐雪後，可從模型清單選擇模型並建立供應商",
+      "en": "Sign in to Muxue and choose a model from the list to create a provider",
+      "ja": "沐雪にログインし、一覧からモデルを選んでプロバイダーを作成できます"
+    },
+    {
+      "type": "new",
+      "zh": "在沐雪钱包中可以刷新余额、充值和打开使用教程",
+      "zh-TW": "在沐雪錢包中可以重新整理餘額、儲值和開啟使用教學",
+      "en": "Refresh your balance, add funds, and open the tutorial from the Muxue wallet",
+      "ja": "沐雪ウォレットから残高の更新、チャージ、チュートリアルの閲覧ができます"
+    },
+    {
+      "type": "improve",
+      "zh": "侧边栏的应用分组可以折叠，方便只显示常用分组",
+      "zh-TW": "側邊欄的應用程式群組可以收合，方便只顯示常用群組",
+      "en": "Collapse app groups in the sidebar to keep frequently used groups in view",
+      "ja": "サイドバーのアプリグループを折りたたみ、よく使うグループだけを表示できます"
+    }
+  ]
+}
