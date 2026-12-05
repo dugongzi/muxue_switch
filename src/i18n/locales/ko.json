@@ -4,6 +4,10 @@
     "description": "Claude Code / Codex / Gemini CLI용 종합 지원 도구"
   },
   "recharge": {
+    "tutorial": "튜토리얼",
+    "action": "충전",
+    "refreshBalance": "잔액 새로고침",
+    "balanceError": "잔액을 새로고칠 수 없습니다",
     "title": "잔액 충전",
     "internal": "Muxue에서 충전",
     "backup": "대체 충전 방법"

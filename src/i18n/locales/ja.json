@@ -4,6 +4,10 @@
     "description": "Claude Code・Codex・Gemini CLI のためのオールインワンアシスタント"
   },
   "recharge": {
+    "tutorial": "チュートリアル",
+    "action": "チャージ",
+    "refreshBalance": "残高を更新",
+    "balanceError": "残高を更新できませんでした",
     "title": "残高をチャージ",
     "internal": "沐雪でチャージ",
     "backup": "予備のチャージ方法"

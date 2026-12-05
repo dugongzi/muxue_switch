@@ -4,6 +4,10 @@
     "description": "Claude Code, Codex ve Gemini CLI için Hepsi Bir Arada Asistan"
   },
   "recharge": {
+    "tutorial": "Kılavuz",
+    "action": "Yükle",
+    "refreshBalance": "Bakiyeyi yenile",
+    "balanceError": "Bakiye yenilenemedi",
     "title": "Bakiye yükle",
     "internal": "Muxue üzerinden yükle",
     "backup": "Alternatif yükleme yöntemi"

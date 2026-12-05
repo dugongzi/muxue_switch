@@ -260,6 +260,33 @@ describe("App integration with MSW", () => {
     localStorage.removeItem("cc-switch-last-app");
   });
 
+  it("opens the wallet tutorial without refreshing the balance or opening recharge", async () => {
+    localStorage.setItem("cc-switch-last-view", "muxueLogin");
+    const profile = vi.fn(() => HttpResponse.json({ userId: 42, balance: 12 }));
+    const recharge = vi.fn(() => HttpResponse.json(null));
+    const external = vi.fn();
+    server.use(
+      http.post("http://tauri.local/muxue_login_profile", profile),
+      http.post("http://tauri.local/muxue_recharge_open", recharge),
+      http.post("http://tauri.local/muxue_model_catalog", () => HttpResponse.json([])),
+      http.post("http://tauri.local/open_external", async ({ request }) => {
+        external(await request.json());
+        return HttpResponse.json(null);
+      }),
+    );
+    const { default: App } = await import("@/App");
+    renderApp(App);
+    const tutorial = await screen.findByRole("button", { name: "recharge.tutorial" });
+    const reads = profile.mock.calls.length;
+    fireEvent.click(tutorial);
+    await waitFor(() => expect(external).toHaveBeenCalledWith({
+      url: "https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#",
+    }));
+    expect(external).toHaveBeenCalledTimes(1);
+    expect(profile).toHaveBeenCalledTimes(reads);
+    expect(recharge).not.toHaveBeenCalled();
+  }, 30000);
+
   it("refetches the Muxue balance on recharge notification, not on open", async () => {
     localStorage.setItem("cc-switch-last-view", "muxueLogin");
     let balance = 12;
@@ -277,7 +304,11 @@ describe("App integration with MSW", () => {
     );
     const { default: App } = await import("@/App");
     renderApp(App);
-    const wallet = await screen.findByRole("button", { name: /\$12\.00/ });
+    expect(await screen.findByText("$12.00")).toBeVisible();
+    const wallet = screen.getByRole("button", { name: "recharge.action" });
+    const refresh = screen.getByRole("button", { name: "recharge.refreshBalance" });
+    expect(refresh.parentElement?.closest("button")).toBeNull();
+    expect(wallet.parentElement?.closest("button")).toBeNull();
     const reads = profile.mock.calls.length;
     fireEvent.click(wallet);
     try {
@@ -292,10 +323,27 @@ describe("App integration with MSW", () => {
     expect(profile).toHaveBeenCalledTimes(reads);
     balance = 15;
     emitTauriEvent("muxue-recharge-refresh", null);
-    expect(await screen.findByRole("button", { name: /\$15\.00/ })).toBeVisible();
-    server.use(http.post("http://tauri.local/muxue_login_profile", () => HttpResponse.error()));
-    emitTauriEvent("muxue-recharge-refresh", null);
-    const retry = await screen.findByRole("button", { name: "余额更新失败，重试" });
+    expect(await screen.findByText("$15.00")).toBeVisible();
+    let finishRefresh!: () => void;
+    const refreshing = new Promise<void>((resolve) => { finishRefresh = resolve; });
+    const failedRead = vi.fn(async () => {
+      await refreshing;
+      return HttpResponse.error();
+    });
+    server.use(http.post("http://tauri.local/muxue_login_profile", failedRead));
+    fireEvent.click(refresh);
+    try {
+      await waitFor(() => expect(refresh).toBeDisabled());
+      expect(refresh).toHaveAttribute("aria-busy", "true");
+      expect(wallet).toBeEnabled();
+      fireEvent.click(refresh);
+      await waitFor(() => expect(failedRead).toHaveBeenCalledTimes(1));
+    } finally {
+      finishRefresh();
+    }
+    expect(await screen.findByText("recharge.balanceError")).toBeVisible();
+    expect(open).toHaveBeenCalledTimes(1);
+    const retry = screen.getByRole("button", { name: "recharge.refreshBalance" });
     expect(screen.queryByText("$15.00")).toBeNull();
     expect(screen.queryByText("登录沐雪")).toBeNull();
     server.use(http.post("http://tauri.local/muxue_login_profile", () => HttpResponse.json(null)));

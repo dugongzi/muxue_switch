@@ -4,6 +4,10 @@
     "description": "Der All-in-One-Assistent für Claude Code, Codex & Gemini CLI"
   },
   "recharge": {
+    "tutorial": "Anleitung",
+    "action": "Aufladen",
+    "refreshBalance": "Guthaben aktualisieren",
+    "balanceError": "Guthaben konnte nicht aktualisiert werden",
     "title": "Guthaben aufladen",
     "internal": "Bei Muxue aufladen",
     "backup": "Alternative Aufladung"

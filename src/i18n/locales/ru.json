@@ -4,6 +4,10 @@
     "description": "Универсальный помощник для Claude Code, Codex и Gemini CLI"
   },
   "recharge": {
+    "tutorial": "Руководство",
+    "action": "Пополнить",
+    "refreshBalance": "Обновить баланс",
+    "balanceError": "Не удалось обновить баланс",
     "title": "Пополнить баланс",
     "internal": "Пополнить через Muxue",
     "backup": "Запасной способ пополнения"

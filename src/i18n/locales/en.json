@@ -4,6 +4,10 @@
     "description": "All-in-One Assistant for Claude Code, Codex & Gemini CLI"
   },
   "recharge": {
+    "tutorial": "Tutorial",
+    "action": "Top up",
+    "refreshBalance": "Refresh balance",
+    "balanceError": "Couldn’t refresh balance",
     "title": "Top up account",
     "internal": "Top up with Muxue",
     "backup": "Alternative top-up"

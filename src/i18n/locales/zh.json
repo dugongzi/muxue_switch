@@ -4,6 +4,10 @@
     "description": "Claude Code / Codex / Gemini CLI 全方位辅助工具"
   },
   "recharge": {
+    "tutorial": "教程",
+    "action": "充值",
+    "refreshBalance": "刷新余额",
+    "balanceError": "余额更新失败",
     "title": "账户充值",
     "internal": "内部充值",
     "backup": "备用充值"

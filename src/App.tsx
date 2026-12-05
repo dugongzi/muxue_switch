@@ -21,6 +21,7 @@ import {
   LogOut,
   MoreHorizontal,
   Plus,
+  RefreshCw,
   Search,
   Wallet,
 } from "lucide-react";
@@ -249,12 +250,14 @@ function useMuxueProfile(enabled: boolean) {
 
 function MuxueAccountMenu({
   account,
+  onOpenWebsite,
 }: {
   account: ReturnType<typeof useMuxueProfile>;
+  onOpenWebsite: (url: string) => Promise<void>;
 }) {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const { data: profile, isPending, isError, refetch } = account;
+  const { data: profile, isPending, isError, isFetching, refetch } = account;
   const [openingRecharge, setOpeningRecharge] = useState(false);
   const openRecharge = async () => {
     setOpeningRecharge(true);
@@ -304,23 +307,40 @@ function MuxueAccountMenu({
   const date = profile.createdAt ? new Date(profile.createdAt) : null;
   return (
     <>
-      <button
-        type="button"
-        className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-teal-700 hover:bg-teal-500/20 focus-visible:ring-2 dark:text-teal-300"
-        title={t("recharge.title")}
-        aria-busy={openingRecharge}
-        disabled={openingRecharge}
-        onClick={() => void openRecharge()}
-      >
+      <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-500/10 py-1 ps-3 pe-1 text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-300">
         <Wallet size={15} aria-hidden="true" />
-        <span className="sr-only">{t("recharge.title")} </span>
-        {openingRecharge ? t("common.loading") : isError || profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
-      </button>
-      {isError && (
-        <Button variant="outline" size="sm" onClick={() => void refetch()}>
-          余额更新失败，重试
-        </Button>
-      )}
+        <span aria-live="polite">
+          {isError || profile.balance == null ? "—" : `$${profile.balance.toFixed(2)}`}
+        </span>
+        <button
+          type="button"
+          className="inline-flex size-6 items-center justify-center rounded-full hover:bg-teal-500/20 focus-visible:ring-2 disabled:opacity-50"
+          aria-label={t("recharge.refreshBalance")}
+          title={t("recharge.refreshBalance")}
+          aria-busy={isFetching}
+          disabled={isFetching}
+          onClick={() => void refetch({ cancelRefetch: false })}
+        >
+          <RefreshCw size={13} aria-hidden="true" className={isFetching ? "motion-safe:animate-spin" : undefined} />
+        </button>
+        <button
+          type="button"
+          className="rounded-full bg-teal-500/10 px-2 py-0.5 hover:bg-teal-500/20 focus-visible:ring-2 disabled:opacity-50"
+          aria-busy={openingRecharge}
+          disabled={openingRecharge}
+          onClick={() => void openRecharge()}
+        >
+          {t("recharge.action")}
+        </button>
+        <button
+          type="button"
+          className="rounded-full bg-teal-500/10 px-2 py-0.5 hover:bg-teal-500/20 focus-visible:ring-2"
+          onClick={() => void onOpenWebsite("https://www.yuque.com/ababa-haoqq/ykpku4/hwy5ebgbgkkgsp1d?singleDoc#")}
+        >
+          {t("recharge.tutorial")}
+        </button>
+      </div>
+      {isError && <span role="status" className="text-xs text-danger-text">{t("recharge.balanceError")}</span>}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -2024,7 +2044,9 @@ function App() {
         return (
           <AppPageHeader
             title="MUXUEAI"
-            actions={<MuxueAccountMenu account={muxueAccount} />}
+            actions={
+              <MuxueAccountMenu account={muxueAccount} onOpenWebsite={handleOpenWebsite} />
+            }
           />
         );
       case "usage":
