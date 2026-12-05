@@ -565,7 +565,15 @@ jobs:
   ci-gate:
     name: CI gate
     runs-on: ubuntu-latest
-    needs: [changes, frontend, frontend-tests, readme-parity, frontend-contracts, backend]
+    needs:
+      [
+        changes,
+        frontend,
+        frontend-tests,
+        readme-parity,
+        frontend-contracts,
+        backend,
+      ]
     if: always()
     permissions: {}
     steps:
